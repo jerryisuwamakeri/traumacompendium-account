@@ -41,7 +41,13 @@ function makeElement(tag) {
         },
         listeners: {},
         appendChild(child) { this.children.push(child); return child; },
-        setAttribute(k, v) { this.attributes[k] = String(v); },
+        setAttribute(k, v) {
+            this.attributes[k] = String(v);
+            // A real DOM keeps class, className and classList in step.
+            // Without this the stub agrees with code the browser would
+            // disagree with, which is worse than no stub.
+            if (k === 'class') this.className = String(v);
+        },
         addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); },
         focus() {},
     });
@@ -297,6 +303,40 @@ const bare = walk(scriptureBlock({ passage: 'Be still.', reference: 'Psalm 46:10
 check('a bare verse still shows its text', bare.some((n) => n.textContent === 'Be still.'));
 check('no empty prayer block', !bare.some((n) => n.classList && n.classList.contains('verse__part--prayer')));
 check('no empty care block', !bare.some((n) => n.classList && n.classList.contains('verse__care')));
+
+/* ------------------------------------------------------------------ */
+/* Icons                                                                */
+
+const { icon, ICON_NAMES } = await import('../js/icons.js');
+
+const nav = icon('learn');
+check('an outline icon is not solid', !nav.className.includes('icon--solid'));
+check('an outline icon has paths', nav.children.length > 0);
+check('it sets no fill of its own', nav.children.every((c) => c.attributes.fill === undefined));
+
+/*
+ * The completed mark. An outlined ring with a hairline tick inside reads
+ * as a disabled control at twenty pixels, so this one is filled and the
+ * tick is knocked out of it.
+ */
+const done = icon('check');
+check('the completed mark is solid', done.className.includes('icon--solid'));
+
+const filled = done.children.filter((c) => c.attributes.fill === 'currentColor');
+const knocked = done.children.filter((c) => String(c.attributes.stroke || '').includes('--icon-knockout'));
+
+check('it has a filled body', filled.length >= 1);
+check('the tick is knocked out of it', knocked.length === 1);
+check('the knockout has real weight', knocked.length === 1 && parseFloat(knocked[0].attributes['stroke-width']) >= 2);
+
+const medal = icon('badge');
+check('the earned mark is solid too', medal.className.includes('icon--solid'));
+check('the medal has a body and a ribbon', medal.children.filter((c) => c.attributes.fill === 'currentColor').length === 2);
+
+check('every name builds something', ICON_NAMES.every((n) => icon(n).children.length > 0));
+
+// An unknown name must not render an empty box into a live screen.
+check('an unknown name still draws', icon('no-such-icon').children.length > 0);
 
 console.log(failures === 0 ? '\nall good' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

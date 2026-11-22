@@ -504,6 +504,13 @@ select {
   stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
 }
 
+/*
+ * Solid marks carry their own fill and stroke per shape, so the sheet
+ * must not impose either. --icon-knockout is what the mark is cut out
+ * in, and every context that uses one sets it to whatever it sits on.
+ */
+.icon--solid { fill: currentColor; stroke: none; }
+
 /* ---------------------------------------------------------------- */
 /* The focus card: the one thing allowed to be loud                  */
 /* ---------------------------------------------------------------- */
@@ -563,6 +570,7 @@ select {
   width: 36px; height: 36px; display: grid; place-items: center;
   border-radius: var(--r-pill); background: var(--primary-tint); color: var(--accent-deep);
   margin-bottom: 4px;
+  --icon-knockout: var(--primary-tint);
 }
 .tile__n { font: 700 20px/1 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--text); }
 .tile__label {
@@ -602,8 +610,9 @@ select {
   background: var(--success-tint); color: var(--success);
   font: 600 13.5px/1 'Plus Jakarta Sans', system-ui, sans-serif;
 }
-.badges .icon { width: 17px; height: 17px; }
-.badges li.is-locked { background: var(--surface-sunken); color: var(--text-faint); }
+.badges .icon { width: 19px; height: 19px; }
+.badges li { --icon-knockout: var(--success-tint); }
+.badges li.is-locked { background: var(--surface-sunken); color: var(--text-faint); --icon-knockout: var(--surface-sunken); }
 
 /* ---------------------------------------------------------------- */
 /* Learn                                                             */
@@ -663,9 +672,12 @@ select {
   width: 34px; height: 34px; display: grid; place-items: center;
   border-radius: var(--r-pill);
   background: var(--success-tint); color: var(--success);
+  --icon-knockout: var(--success-tint);
 }
-.level__done .icon { width: 21px; height: 21px; stroke-width: 1.9; }
-.level__badge .icon { width: 21px; height: 21px; }
+.level__done .icon { width: 26px; height: 26px; }
+
+.level__badge { --icon-knockout: var(--success-tint); }
+.level__badge .icon { width: 24px; height: 24px; }
 .level__badge {
   flex: none; align-self: center;
   width: 34px; height: 34px; display: grid; place-items: center;

@@ -121,16 +121,38 @@ ICON = {
     'logout': ['M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3', 'M15.5 15.5 19 12l-3.5-3.5', 'M19 12H9'],
     'arrow': ['M5 12h13', 'M12.5 6.5 19 12l-6.5 5.5'],
     'spark': ['M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.3 10.1 12.8 4.5 10.9 10.1 9z'],
-    'check': ['M12 21.2a9.2 9.2 0 1 0 0-18.4 9.2 9.2 0 0 0 0 18.4z', 'M7.9 12.2l2.7 2.7 5.5-5.6'],
-    'badge': ['M8.7 2.6 6.2 8.7', 'M15.3 2.6 17.8 8.7',
-              'M12 21.6a6.7 6.7 0 1 0 0-13.4 6.7 6.7 0 0 0 0 13.4z',
-              'M9.6 15l1.7 1.7 3.4-3.5'],
+
     'shield': ['M12 3.5 19 6v5.5c0 4-3 7.3-7 9-4-1.7-7-5-7-9V6z'],
     'clock': ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7.5V12l3 1.8'],
 }
 
 
+SOLID = {
+    'check': {
+        'body': ['M12 2.4a9.6 9.6 0 1 0 0 19.2 9.6 9.6 0 0 0 0-19.2z'],
+        'mark': ['M7.7 12.3 10.6 15.2 16.3 9.2'],
+        'width': 2.3,
+    },
+    'badge': {
+        'body': ['M8.4 14.9 6.3 21.9l4-1.9L12 21.7l1.7-1.7 4 1.9-2.1-7z',
+                 'M12 2.3a7.1 7.1 0 1 0 0 14.2 7.1 7.1 0 0 0 0-14.2z'],
+        'mark': ['M9.1 9.5 11.2 11.6 14.9 7.6'],
+        'width': 2,
+    },
+}
+
+
 def ico(name):
+    if name in SOLID:
+        spec = SOLID[name]
+        body = ''.join('<path d="%s" fill="currentColor" stroke="none"/>' % d for d in spec['body'])
+        mark = ''.join(
+            '<path d="%s" fill="none" stroke="var(--icon-knockout, #fff)" stroke-width="%s"'
+            ' stroke-linecap="round" stroke-linejoin="round"/>' % (d, spec['width'])
+            for d in spec['mark'])
+        return ('<svg class="icon icon--solid" viewBox="0 0 24 24" aria-hidden="true">%s%s</svg>'
+                % (body, mark))
+
     paths = ''.join('<path d="%s"/>' % d for d in ICON[name])
     return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">%s</svg>' % paths
 
