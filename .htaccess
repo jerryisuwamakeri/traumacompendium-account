@@ -33,7 +33,10 @@ Options -MultiViews -Indexes
     # without it: the avatar, which is behind an authenticated route and so
     # cannot be the src of an img tag until it has been fetched, and the
     # journal export, which is handed to the browser as a file.
-    Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://api.traumacompendium.org; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    # media-src names the R2 bucket the narration comes from. It is a
+    # different host to the API, and without it default-src 'none' blocks
+    # the audio element and the only sign is the player refusing to start.
+    Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; media-src https://pub-2a14ab7a36ef4171baf1f026cacc45b5.r2.dev; connect-src 'self' https://api.traumacompendium.org; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
     Header always set X-Content-Type-Options "nosniff"
     Header always set X-Frame-Options "DENY"
