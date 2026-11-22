@@ -205,3 +205,115 @@ export function formatDate(iso, withTime = false) {
         return d.toISOString().slice(0, 10);
     }
 }
+
+/* ----------------------------------------------------------------- */
+
+function svg(tag, attrs, ...kids) {
+    const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v));
+    for (const kid of kids.flat()) if (kid) el.appendChild(kid);
+    return el;
+}
+
+export { svg };
+
+/**
+ * The curved header, as CurvedHeader draws it in the app.
+ *
+ * A tinted block with faint concentric rings and a curve along its lower
+ * edge. Every screen starts on it, so the top of the page is warm rather
+ * than a title floating on nothing.
+ */
+export function pageHead(title, lede) {
+    const rings = svg('svg', { class: 'canopy__rings', viewBox: '0 0 400 200', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+        svg('circle', { cx: '352', cy: '28', r: '52' }),
+        svg('circle', { cx: '392', cy: '104', r: '88' }),
+        svg('circle', { cx: '296', cy: '184', r: '34' }),
+        svg('circle', { cx: '32', cy: '156', r: '64' }));
+
+    const curve = svg('svg', { class: 'canopy__curve', viewBox: '0 0 100 30', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+        svg('path', { d: 'M0 30 Q50 -6 100 30 Z' }));
+
+    return h('header.canopy', {},
+        rings,
+        h('div.shell', {},
+            h('h1', { text: title }),
+            lede ? h('p.lede', { text: lede }) : null),
+        curve);
+}
+
+/** A ring rather than a bar: the app measures progress in circles. */
+export function progressRing(percent, label, sub) {
+    const r = 28;
+    const c = 2 * Math.PI * r;
+    const on = Math.max(0, Math.min(100, percent));
+
+    const ring = svg('svg', { class: 'meter__ring', viewBox: '0 0 68 68', 'aria-hidden': 'true' },
+        svg('circle', { class: 'meter__track', cx: '34', cy: '34', r: String(r) }),
+        svg('circle', {
+            class: 'meter__fill',
+            cx: '34',
+            cy: '34',
+            r: String(r),
+            'stroke-dasharray': `${(c * on) / 100} ${c}`,
+        }));
+
+    return h('div.meter', {},
+        h('div.meter__ringwrap', {}, ring, h('span.meter__pct', { text: `${Math.round(on)}%` })),
+        h('div', {},
+            h('p.meter__label', { text: label }),
+            sub ? h('p.meter__sub', { text: sub }) : null));
+}
+
+/*
+ * The five faces.
+ *
+ * Drawn, not emoji: an emoji is a different picture on every platform and
+ * several of them are grinning, which is the wrong register for a screen
+ * asking somebody how heavy today is.
+ */
+const MOUTHS = [
+    'M10 21.5 Q15 17 20 21.5',
+    'M10 20.8 Q15 18.4 20 20.8',
+    'M10 20 H20',
+    'M10 19.4 Q15 21.6 20 19.4',
+    'M10 18.8 Q15 23 20 18.8',
+];
+
+export function moodFace(score) {
+    return svg('svg', { class: 'scale__face', viewBox: '0 0 30 30', 'aria-hidden': 'true' },
+        svg('circle', { cx: '15', cy: '15', r: '12.2' }),
+        svg('circle', { class: 'eye', cx: '11.2', cy: '12.4', r: '1.35' }),
+        svg('circle', { class: 'eye', cx: '18.8', cy: '12.4', r: '1.35' }),
+        svg('path', { d: MOUTHS[Math.max(0, Math.min(4, score - 1))] }));
+}
+
+/**
+ * A screen.
+ *
+ * The canopy is full bleed and everything else sits in the reading
+ * column, so this splits the blocks rather than wrapping them all.
+ */
+export function page(...body) {
+    const out = [];
+    let column = null;
+
+    for (const node of body.flat(Infinity)) {
+        if (!node) continue;
+
+        if (node.classList && node.classList.contains('canopy')) {
+            column = null;
+            out.push(node);
+            continue;
+        }
+
+        if (!column) {
+            column = h('div.shell', {});
+            out.push(column);
+        }
+
+        column.appendChild(node);
+    }
+
+    return h('div.page', {}, ...out);
+}

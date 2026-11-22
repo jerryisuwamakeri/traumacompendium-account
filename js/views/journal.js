@@ -8,13 +8,9 @@
 import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { go } from '../router.js';
-import { h, clear, toast, spinner, empty, problem, field, confirmDialog, formatDate } from '../ui.js';
+import { h, clear, toast, spinner, empty, problem, field, confirmDialog, formatDate , pageHead, page } from '../ui.js';
 
 const PAGE = 20;
-
-function page(...body) {
-    return h('div.page', {}, h('div.shell', {}, ...body));
-}
 
 export async function list(host) {
     clear(host).appendChild(spinner(t('journal.openingYourEntry')));
@@ -104,9 +100,7 @@ export async function list(host) {
     }
 
     clear(host).appendChild(page(
-        h('header.page__head', {},
-            h('h1', { text: t('journal.myJournal') }),
-            h('p.lede', { text: t('journal.aPrivateSpaceFor') })),
+        pageHead(t('journal.myJournal'), t('journal.aPrivateSpaceFor')),
 
         h('div.toolbar', {},
             search,

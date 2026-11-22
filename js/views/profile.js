@@ -9,12 +9,8 @@ import { api, ApiError, BASE } from '../api.js';
 import { session, prefs } from '../store.js';
 import { t, LANGUAGES, setLocale, locale } from '../i18n.js';
 import { go } from '../router.js';
-import { h, clear, toast, spinner, problem, field, confirmDialog, applyFieldErrors } from '../ui.js';
+import { h, clear, toast, spinner, problem, field, confirmDialog, applyFieldErrors , pageHead, page } from '../ui.js';
 import { pinCard } from './lock.js';
-
-function page(...body) {
-    return h('div.page', {}, h('div.shell', {}, ...body));
-}
 
 function card(title, ...body) {
     return h('section.card', {}, title ? h('h2', { text: title }) : null, ...body);
@@ -36,9 +32,7 @@ export async function profile(host) {
         const badges = rows.filter((r) => r.badge_earned).length;
 
         clear(host).appendChild(page(
-            h('header.page__head', {},
-                h('h1', { text: user.full_name }),
-                h('p.lede', { text: user.email })),
+            pageHead(user.full_name, user.email),
 
             avatarCard(user),
 

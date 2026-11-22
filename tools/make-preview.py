@@ -57,6 +57,45 @@ def doc(title, body, chrome=True):
 </head><body>{body}</body></html>'''
 
 
+
+RINGS = ("""<svg class="canopy__rings" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
+<circle cx="352" cy="28" r="52"/><circle cx="392" cy="104" r="88"/>
+<circle cx="296" cy="184" r="34"/><circle cx="32" cy="156" r="64"/></svg>""")
+
+CURVE = ('<svg class="canopy__curve" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">'
+         '<path d="M0 30 Q50 -6 100 30 Z"/></svg>')
+
+
+def canopy(title, lede=''):
+    sub = f'<p class="lede">{lede}</p>' if lede else ''
+    return (f'<header class="canopy">{RINGS}'
+            f'<div class="shell"><h1>{title}</h1>{sub}</div>{CURVE}</header>')
+
+
+def ring(pct, label, sub):
+    import math
+    r = 28
+    c = 2 * math.pi * r
+    return (f'<div class="meter"><div class="meter__ringwrap">'
+            f'<svg class="meter__ring" viewBox="0 0 68 68" aria-hidden="true">'
+            f'<circle class="meter__track" cx="34" cy="34" r="{r}"/>'
+            f'<circle class="meter__fill" cx="34" cy="34" r="{r}" stroke-dasharray="{c * pct / 100:.1f} {c:.1f}"/>'
+            f'</svg><span class="meter__pct">{pct}%</span></div>'
+            f'<div><p class="meter__label">{label}</p><p class="meter__sub">{sub}</p></div></div>')
+
+
+MOUTHS = ['M10 21.5 Q15 17 20 21.5', 'M10 20.8 Q15 18.4 20 20.8', 'M10 20 H20',
+          'M10 19.4 Q15 21.6 20 19.4', 'M10 18.8 Q15 23 20 18.8']
+
+
+def face(score):
+    return (f'<svg class="scale__face" viewBox="0 0 30 30" aria-hidden="true">'
+            f'<circle cx="15" cy="15" r="12.2"/>'
+            f'<circle class="eye" cx="11.2" cy="12.4" r="1.35"/>'
+            f'<circle class="eye" cx="18.8" cy="12.4" r="1.35"/>'
+            f'<path d="{MOUTHS[score - 1]}"/></svg>')
+
+
 SCREENS = {}
 
 # ------------------------------------------------------------------ gate
@@ -118,10 +157,8 @@ rows = ''.join(f'''<li><button class="level">
 </button></li>''' for n, name, note, state, badge in LEVELS)
 
 SCREENS['learn'] = ('Learn', doc('Learn', f'''{bar()}<main>
-<div class="page"><div class="shell">
-<header class="page__head"><h1>Welcome back</h1><p class="lede">Take gentle steps today</p></header>
-<div class="meter"><div class="meter__bar"><span style="width:26%"></span></div>
-<p class="meter__label">26 of 99 lessons completed</p></div>
+<div class="page">{canopy("Welcome back", "Take gentle steps today")}<div class="shell">
+{ring(26, "26 of 99 lessons completed", "No pace to keep up with")}
 <ul class="levels">{rows}</ul>
 <div class="note"><h3>No pace to keep up with</h3><p>One lesson a week is enough. Progress stays where you left it.</p></div>
 </div></div></main>{tabs('Learn')}'''))
@@ -139,9 +176,7 @@ lrows = ''.join(f'''<li><button class="lesson-row"><span class="lesson-row__n">{
                  for i, (t, s) in enumerate(LESSONS, 1))
 
 SCREENS['level'] = ('One level', doc('Level', f'''{bar()}<main>
-<div class="page"><div class="shell">
-<button class="back">Back</button>
-<header class="page__head"><h1>Understanding Trauma</h1><p class="lede">7 of 18 lessons completed</p></header>
+<div class="page"><div class="shell"><button class="back">Back</button></div>{canopy("Understanding Trauma", "7 of 18 lessons completed")}<div class="shell">
 <ol class="lessons">{lrows}</ol>
 </div></div></main>{tabs('Learn')}'''))
 
@@ -178,9 +213,7 @@ opts = ''.join(f'<label class="option"><input type="radio" name="q1"{" checked" 
                for txt, c in OPTIONS)
 
 SCREENS['quiz'] = ('The questions', doc('Quiz', f'''{bar()}<main>
-<div class="page"><div class="shell">
-<button class="back">Back to the lesson</button>
-<header class="page__head"><h1>Lesson questions</h1><p class="lede">Take your time. There are no penalties and no one else sees this.</p></header>
+<div class="page"><div class="shell"><button class="back">Back to the lesson</button></div>{canopy("Lesson questions", "Take your time. There are no penalties and no one else sees this.")}<div class="shell">
 <form class="quiz">
 <fieldset class="question"><legend><span class="kicker">Question 1 of 3</span>
 <span>Why can a smell bring back a feeling so quickly?</span></legend>{opts}</fieldset>
@@ -193,8 +226,7 @@ SCREENS['quiz'] = ('The questions', doc('Quiz', f'''{bar()}<main>
 </form></div></div></main>{tabs('Learn')}'''))
 
 SCREENS['quiz-result'] = ('After the questions', doc('Result', f'''{bar()}<main>
-<div class="page"><div class="shell">
-<header class="page__head"><h1>Questions complete</h1><p class="lede">3 of 3 answers matched</p></header>
+<div class="page">{canopy("Questions complete", "3 of 3 answers matched")}<div class="shell">
 <div class="score"><strong>100%</strong></div>
 <p>This has settled in well. Carry what is useful and leave the rest.</p>
 <p class="quiet">Your score is never shown to anyone else and nothing depends on it.</p>
@@ -214,16 +246,13 @@ erows = ''.join(f'''<li><button class="entry"><span class="entry__date">{d}</spa
                 for d, t, p in ENTRIES)
 
 SCREENS['journal'] = ('Journal', doc('Journal', f'''{bar()}<main>
-<div class="page"><div class="shell">
-<header class="page__head"><h1>My journal</h1><p class="lede">A private space for your thoughts</p></header>
+<div class="page">{canopy("My journal", "A private space for your thoughts")}<div class="shell">
 <div class="toolbar"><input class="search" type="search" placeholder="Search your entries"><button class="btn btn--amber">New entry</button></div>
 <ul class="entries">{erows}</ul>
 </div></div></main>{tabs('Journal')}'''))
 
 SCREENS['journal-write'] = ('Writing', doc('New entry', f'''{bar()}<main>
-<div class="page"><div class="shell">
-<button class="back">Back</button>
-<header class="page__head"><h1>New entry</h1><p class="lede">Take all the time you need. There are no word counts here.</p></header>
+<div class="page"><div class="shell"><button class="back">Back</button></div>{canopy("New entry", "Take all the time you need. There are no word counts here.")}<div class="shell">
 <form>
 {field('Title your reflection (optional)', 'The thing about Tuesdays')}
 <div class="field"><label>Entry content</label>
@@ -236,7 +265,7 @@ SCREENS['journal-write'] = ('Writing', doc('New entry', f'''{bar()}<main>
 
 SCALE = [(1, 'Tender', 'Heavy'), (2, 'Low', 'Hazy'), (3, 'Neutral', 'Still'), (4, 'Steady', 'Settled'), (5, 'Bright', 'Warm')]
 picks = ''.join(f'''<button class="scale__pick{' is-on' if n == 4 else ''}">
-<span class="scale__n">{n}</span><span class="scale__label">{l}</span><span class="scale__caption">{c}</span></button>'''
+{face(n)}<span class="scale__label">{l}</span><span class="scale__caption">{c}</span></button>'''
                 for n, l, c in SCALE)
 
 TAGS = ['Calm', 'Grounded', 'Reflective', 'Hopeful', 'Connected', 'Tired', 'Tense', 'Anxious', 'Overwhelmed', 'Numb', 'Restless', 'Irritable']
@@ -258,8 +287,7 @@ checks = ''.join(f'''<li><div><span class="checkins__when">{w}</span>
                  for w, s, t, n in CHECKS)
 
 SCREENS['track'] = ('Track', doc('Track', f'''{bar()}<main>
-<div class="page"><div class="shell">
-<header class="page__head"><h1>Gentle check in</h1><p class="lede">There are no negative emotions here, only information.</p></header>
+<div class="page">{canopy("Gentle check in", "There are no negative emotions here, only information.")}<div class="shell">
 <form><h2>How are you right now?</h2>
 <p class="quiet">There are no wrong answers. Every state is information.</p>
 <div class="scale">{picks}</div>
@@ -277,8 +305,7 @@ SCREENS['track'] = ('Track', doc('Track', f'''{bar()}<main>
 # ------------------------------------------------------------------ profile
 
 SCREENS['profile'] = ('Profile', doc('Profile', f'''{bar()}<main>
-<div class="page"><div class="shell">
-<header class="page__head"><h1>Grace Adeyemi</h1><p class="lede">grace@example.org</p></header>
+<div class="page">{canopy("Grace Adeyemi", "grace@example.org")}<div class="shell">
 
 <section class="card"><div class="avatar-row">
 <div class="avatar"><span class="avatar__initial">G</span></div>
@@ -320,8 +347,7 @@ SCREENS['profile'] = ('Profile', doc('Profile', f'''{bar()}<main>
 # ------------------------------------------------------------------ states
 
 SCREENS['states'] = ('Loading, empty, offline', doc('States', f'''{bar()}<main>
-<div class="page"><div class="shell">
-<header class="page__head"><h1>States</h1><p class="lede">What the screens do while they wait, and when they cannot.</p></header>
+<div class="page">{canopy("States", "What the screens do while they wait, and when they cannot.")}<div class="shell">
 <div class="loading"><span class="loading__dot"></span><span class="loading__dot"></span><span class="loading__dot"></span><span class="loading__label">Opening your lesson</span></div>
 <hr class="rule">
 <div class="empty"><h3>Your journal is waiting</h3><p>When you are ready, write a line or a page.</p></div>

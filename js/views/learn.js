@@ -7,19 +7,11 @@ import { t, locale } from '../i18n.js';
 import { go } from '../router.js';
 import { renderRich } from '../richtext.js';
 import { prefs } from '../store.js';
-import { h, clear, toast, spinner, empty, problem, confirmDialog } from '../ui.js';
+import { h, clear, toast, spinner, empty, problem, confirmDialog, pageHead, progressRing, page } from '../ui.js';
 
 const loc = () => ({ locale: locale() });
 
-function page(title, ...body) {
-    return h('div.page', {}, h('div.shell', {}, ...body));
-}
-
-function head(title, lede) {
-    return h('header.page__head', {},
-        h('h1', { text: title }),
-        lede ? h('p.lede', { text: lede }) : null);
-}
+const head = pageHead;
 
 /* ------------------------------------------------------------------ */
 /* Levels                                                              */
@@ -31,7 +23,7 @@ export async function levels(host) {
         const rows = await api.get('/learning/progress', { query: loc() });
 
         if (!rows.length) {
-            clear(host).appendChild(page('', head(t('learn.noLessons.title')),
+            clear(host).appendChild(page( head(t('learn.noLessons.title')),
                 empty(t('learn.noLessons.title'), t('learn.noLessons.body'))));
             return;
         }
@@ -39,16 +31,14 @@ export async function levels(host) {
         const total = rows.reduce((n, r) => n + r.total_lessons, 0);
         const done = rows.reduce((n, r) => n + r.completed_lessons, 0);
 
-        clear(host).appendChild(page('',
+        clear(host).appendChild(page(
             head(t('learn.welcomeBack'), t('learn.gentleSteps')),
 
-            h('div.meter', {},
-                h('div.meter__bar', {}, h('span', {
-                    style: { width: `${total ? Math.round((done / total) * 100) : 0}%` },
-                })),
-                h('p.meter__label', {
-                    text: t('learn.lessonsCompleted', { done, total }),
-                })),
+            progressRing(
+                total ? (done / total) * 100 : 0,
+                t('learn.lessonsCompleted', { done, total }),
+                t('learn.noPace.title'),
+            ),
 
             h('ul.levels', {}, ...rows.map((row, i) => {
                 const level = row.level;
@@ -79,7 +69,7 @@ export async function levels(host) {
                 h('h3', { text: t('learn.noPace.title') }),
                 h('p', { text: t('learn.noPace.body') }))));
     } catch (err) {
-        clear(host).appendChild(page('', problem(err, () => levels(host))));
+        clear(host).appendChild(page( problem(err, () => levels(host))));
     }
 }
 
@@ -98,7 +88,7 @@ export async function level(host, { id }) {
         const row = rows.find((r) => r.level.id === id);
         const name = row ? row.level.name : '';
 
-        clear(host).appendChild(page('',
+        clear(host).appendChild(page(
             h('button.back', { type: 'button', onclick: () => go('/learn'), text: t('web.back') }),
             head(name, row ? t('learn.lessonsCompleted', {
                 done: row.completed_lessons,
@@ -122,7 +112,7 @@ export async function level(host, { id }) {
                             ? h('span.chip', { text: 'EN', title: t('language.partial', { percent: '' }) })
                             : null))))));
     } catch (err) {
-        clear(host).appendChild(page('', problem(err, () => level(host, { id }))));
+        clear(host).appendChild(page( problem(err, () => level(host, { id }))));
     }
 }
 
@@ -219,7 +209,7 @@ export async function lesson(host, { id }) {
                     h('cite', { text: s.reference || s.ref || '' }))))
             : null;
 
-        clear(host).appendChild(page('',
+        clear(host).appendChild(page(
             h('div.reader__bar', {},
                 h('button.back', {
                     type: 'button',
@@ -261,7 +251,7 @@ export async function lesson(host, { id }) {
         apply();
         window.scrollTo(0, 0);
     } catch (err) {
-        clear(host).appendChild(page('', problem(err, () => lesson(host, { id }))));
+        clear(host).appendChild(page( problem(err, () => lesson(host, { id }))));
     }
 }
 
@@ -276,7 +266,7 @@ export async function quiz(host, { id }) {
         const questions = data.questions || [];
 
         if (!questions.length) {
-            clear(host).appendChild(page('', empty(t('quiz.title'), t('quiz.noneForLesson')),
+            clear(host).appendChild(page( empty(t('quiz.title'), t('quiz.noneForLesson')),
                 h('button.btn.btn--quiet', {
                     type: 'button',
                     text: t('quiz.backToTheLesson'),
@@ -343,7 +333,7 @@ export async function quiz(host, { id }) {
             h('p.quiet', { text: t('quiz.scoreIsPrivate') }),
             h('div.actions', {}, submit));
 
-        clear(host).appendChild(page('',
+        clear(host).appendChild(page(
             h('button.back', {
                 type: 'button',
                 text: t('quiz.backToTheLesson'),
@@ -354,14 +344,14 @@ export async function quiz(host, { id }) {
 
         window.scrollTo(0, 0);
     } catch (err) {
-        clear(host).appendChild(page('', problem(err, () => quiz(host, { id }))));
+        clear(host).appendChild(page( problem(err, () => quiz(host, { id }))));
     }
 }
 
 function showResult(host, lessonId, result) {
     const good = result.score_percent >= 60;
 
-    clear(host).appendChild(page('',
+    clear(host).appendChild(page(
         head(t('quiz.questionsComplete'), t('quiz.answersMatched', {
             correct: result.correct_answers,
             total: result.total_questions,

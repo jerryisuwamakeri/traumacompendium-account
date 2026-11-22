@@ -8,7 +8,7 @@
 
 import { api } from '../api.js';
 import { t } from '../i18n.js';
-import { h, clear, toast, spinner, empty, problem, confirmDialog, formatDate } from '../ui.js';
+import { h, clear, toast, spinner, empty, problem, confirmDialog, formatDate , pageHead, page, moodFace } from '../ui.js';
 
 /*
  * The stored value stays English on purpose, and only the label is
@@ -28,10 +28,6 @@ const SCALE = [
     { score: 4, key: 'mood.steady', caption: 'mood.steadyCaption' },
     { score: 5, key: 'mood.bright', caption: 'mood.brightCaption' },
 ];
-
-function page(...body) {
-    return h('div.page', {}, h('div.shell', {}, ...body));
-}
 
 export async function track(host) {
     clear(host).appendChild(spinner(''));
@@ -56,7 +52,7 @@ export async function track(host) {
                 },
                 dataset: { score: String(s.score) },
             },
-                h('span.scale__n', { text: String(s.score) }),
+                moodFace(s.score),
                 h('span.scale__label', { text: t(s.key) }),
                 h('span.scale__caption', { text: t(s.caption) }));
 
@@ -232,9 +228,7 @@ export async function track(host) {
     }
 
     clear(host).appendChild(page(
-        h('header.page__head', {},
-            h('h1', { text: t('track.gentleCheckIn') }),
-            h('p.lede', { text: t('track.thereAreNoNegative') })),
+        pageHead(t('track.gentleCheckIn'), t('track.thereAreNoNegative')),
         form,
         h('hr.rule', {}),
         h('h2', { text: t('track.yourLast30Days') }),
