@@ -1,0 +1,85 @@
+Options -MultiViews -Indexes
+
+# ------------------------------------------------------------------
+# account.traumacompendium.org
+# ------------------------------------------------------------------
+#
+# Static files only. Nothing here runs on the server, there is no PHP and
+# no database; the whole app is HTML, CSS and JavaScript talking to
+# api.traumacompendium.org from the reader's own browser.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Dotfiles are nobody's business.
+    RewriteRule (^|/)\. - [F,L]
+
+    # Screens are hashes, not paths, so there is no SPA fallback to write:
+    # every URL the reader can reach is index.html with something after #.
+    # Anything else that is not a real file is simply the front page.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Only what this app actually needs, and nothing else can load at all.
+    #
+    # No unsafe-inline anywhere: there is not one inline script or style in
+    # the app, and the progress bars set their width through the CSSOM
+    # rather than a style attribute so it can stay that way.
+    #
+    # blob: is in img-src and connect-src for two things that cannot work
+    # without it: the avatar, which is behind an authenticated route and so
+    # cannot be the src of an img tag until it has been fetched, and the
+    # journal export, which is handed to the browser as a file.
+    Header always set Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'self' https://api.traumacompendium.org; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+
+    # Somebody signing out of here, or leaving quickly, should not announce
+    # where they were to wherever they land.
+    Header always set Referrer-Policy "no-referrer"
+
+    # A window opened from here cannot reach back through window.opener.
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+
+    # The page itself is never cached: it is the only file whose contents
+    # change when the app is redeployed, and a week-old index.html pointing
+    # at deleted scripts is a blank screen.
+    <FilesMatch "\.html$">
+        Header always set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+
+    # The catalogues change with the app and are small.
+    <FilesMatch "\.json$">
+        Header always set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+</IfModule>
+
+# Some shared hosts still serve .mjs and .json as octet-stream, which makes
+# a module import fail with nothing useful said about it.
+<IfModule mod_mime.c>
+    AddType application/javascript .js
+    AddType application/json .json
+    AddType image/svg+xml .svg
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+ErrorDocument 404 /index.html

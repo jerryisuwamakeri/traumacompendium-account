@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TraumaCompendium</title>
+<meta name="description" content="The TraumaCompendium curriculum, your journal and your progress, in a browser.">
+
+<!-- Not a page to be found. It is somebody's account. -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#F2B13C">
+
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://api.traumacompendium.org" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar" id="bar" hidden>
+    <div class="bar__in">
+        <a class="brand" href="#/learn">
+            <svg class="mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+                <circle cx="16" cy="16" r="16" fill="currentColor"/>
+                <g transform="translate(7.68 6.69) scale(.69333)" fill="var(--canvas)">
+                    <path d="M12 13.4C9.6 13.4 7 11.6 6.4 8.2c-.1-.6.4-1.1 1-1 3.4.6 5.2 3.2 5.2 5.6v.6z"/>
+                    <path d="M12 13.4c2.4 0 5-1.8 5.6-5.2.1-.6-.4-1.1-1-1-3.4.6-5.2 3.2-5.2 5.6v.6z"/>
+                    <path d="M12 12.6v6.2" stroke="var(--canvas)" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+                </g>
+            </svg>
+            <span class="brand__name">TraumaCompendium</span>
+        </a>
+
+        <nav class="bar__nav" id="bar-nav" aria-label="Sections"></nav>
+
+        <button type="button" class="leave" id="leave">
+            <span>Leave</span>
+            <span class="leave__key">Esc &times;2</span>
+        </button>
+    </div>
+</header>
+
+<main id="main" tabindex="-1"></main>
+
+<nav class="tabs" id="tabs" aria-label="Sections" hidden></nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<noscript>
+    <div class="shell pad">
+        <h1>This page needs JavaScript</h1>
+        <p>
+            Your lessons, your journal and your progress are loaded as you ask for
+            them, which needs JavaScript switched on. Everything here is also in
+            the Android app, and the curriculum is published as a printed volume.
+        </p>
+        <p><a href="https://traumacompendium.org">traumacompendium.org</a></p>
+    </div>
+</noscript>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
