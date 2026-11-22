@@ -58,12 +58,11 @@ def doc(title, body, chrome=True):
 
 
 
-RINGS = ("""<svg class="canopy__rings" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
+RINGS = ("""<svg class="canopy__rings" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
 <circle cx="352" cy="28" r="52"/><circle cx="392" cy="104" r="88"/>
 <circle cx="296" cy="184" r="34"/><circle cx="32" cy="156" r="64"/></svg>""")
 
-CURVE = ('<svg class="canopy__curve" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">'
-         '<path d="M0 30 Q50 -6 100 30 Z"/></svg>')
+CURVE = ''
 
 
 def canopy(title, lede=''):
@@ -423,7 +422,7 @@ h2 {{ font:700 clamp(1.2rem,2.4vw,1.6rem)/1.2 'Plus Jakarta Sans',system-ui,sans
 .note {{ color:var(--muted); max-width:66ch; margin:0 0 24px; font-size:15px; }}
 .grid--wide {{ grid-template-columns:1fr; }}
 @media (min-width:1500px) {{ .grid--wide {{ grid-template-columns:repeat(2,1fr); }} }}
-.deskwrap {{ height:506px; overflow:hidden; }}
+.deskwrap {{ width:704px; max-width:100%; height:506px; overflow:hidden; }}
 .deskwrap iframe {{ width:1280px; height:920px; transform:scale(.55); transform-origin:0 0; }}
 .shot--wide iframe {{ background:#fff8e1; }}
 @media (prefers-color-scheme: dark) {{ iframe {{ background:#1f160f; }} }}

@@ -232,8 +232,6 @@ export async function entry(host, { id }) {
 
     clear(host).appendChild(page(
         h('button.back', { type: 'button', text: t('web.back'), onclick: leave }),
-        h('header.page__head', {},
-            h('h1', { text: isNew ? t('journal.newEntry') : t('journal.editing') }),
-            h('p.lede', { text: t('journal.takeAllTheTime') })),
+        pageHead(isNew ? t('journal.newEntry') : t('journal.editing'), t('journal.takeAllTheTime')),
         form));
 }

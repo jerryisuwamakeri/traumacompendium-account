@@ -220,26 +220,23 @@ export { svg };
 /**
  * The curved header, as CurvedHeader draws it in the app.
  *
- * A tinted block with faint concentric rings and a curve along its lower
- * edge. Every screen starts on it, so the top of the page is warm rather
- * than a title floating on nothing.
+ * A tinted block with faint concentric rings, its lower edge swept into
+ * a curve. The curve is the element's own border radius, not a shape
+ * painted on top: the page behind it is a gradient, so anything drawn in
+ * a flat colour to fake the background leaves a visible band.
  */
 export function pageHead(title, lede) {
-    const rings = svg('svg', { class: 'canopy__rings', viewBox: '0 0 400 200', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
+    const rings = svg('svg', { class: 'canopy__rings', viewBox: '0 0 400 200', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' },
         svg('circle', { cx: '352', cy: '28', r: '52' }),
         svg('circle', { cx: '392', cy: '104', r: '88' }),
         svg('circle', { cx: '296', cy: '184', r: '34' }),
         svg('circle', { cx: '32', cy: '156', r: '64' }));
 
-    const curve = svg('svg', { class: 'canopy__curve', viewBox: '0 0 100 30', preserveAspectRatio: 'none', 'aria-hidden': 'true' },
-        svg('path', { d: 'M0 30 Q50 -6 100 30 Z' }));
-
     return h('header.canopy', {},
         rings,
         h('div.shell', {},
             h('h1', { text: title }),
-            lede ? h('p.lede', { text: lede }) : null),
-        curve);
+            lede ? h('p.lede', { text: lede }) : null));
 }
 
 /** A ring rather than a bar: the app measures progress in circles. */

@@ -222,18 +222,22 @@ a { color: var(--accent-deep); }
  */
 .canopy {
   position: relative;
+  overflow: hidden;
   background: var(--primary-tint);
   padding-top: 20px;
   margin-bottom: 30px;
+
+  /* The sweep is this edge, not a shape drawn over the background. The
+     page behind is a gradient, so a curve filled with one flat colour
+     leaves a band wherever the gradient has moved on. */
+  border-end-start-radius: 46% 36px;
+  border-end-end-radius: 46% 36px;
 }
 
 .canopy__rings { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .canopy__rings circle { fill: none; stroke: var(--text); stroke-opacity: 0.06; }
 
-.canopy__curve { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 30px; display: block; }
-.canopy__curve path { fill: var(--canvas-mid); }
-
-.canopy .shell { position: relative; padding-bottom: 42px; }
+.canopy .shell { position: relative; padding-bottom: 46px; }
 
 /* ---------------------------------------------------------------- */
 /* Chrome                                                            */
@@ -774,7 +778,7 @@ select {
   .page { padding-bottom: 64px; }
 
   .canopy { padding-top: 34px; }
-  .canopy .shell { padding-bottom: 50px; }
+  .canopy .shell { padding-bottom: 56px; }
   .canopy h1 { font-size: 34px; line-height: 41px; letter-spacing: -0.6px; }
 
   /* The lists stop being one long column. */

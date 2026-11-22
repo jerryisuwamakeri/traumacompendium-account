@@ -344,7 +344,7 @@ export function reset(host) {
  * read the sign-in screen cannot reach the setting that would fix it.
  */
 export function languagePicker() {
-    const select = h('select.lang', {
+    const select = h('select', {
         'aria-label': t('language.title'),
         onchange: async () => {
             await setLocale(select.value);
