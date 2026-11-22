@@ -6,7 +6,8 @@ import { api } from '../api.js';
 import { t, locale } from '../i18n.js';
 import { go } from '../router.js';
 import { renderRich } from '../richtext.js';
-import { prefs } from '../store.js';
+import { icon } from '../icons.js';
+import { prefs, session } from '../store.js';
 import { h, clear, toast, spinner, empty, problem, confirmDialog, pageHead, progressRing, page } from '../ui.js';
 
 const loc = () => ({ locale: locale() });
@@ -30,9 +31,28 @@ export async function levels(host) {
 
         const total = rows.reduce((n, r) => n + r.total_lessons, 0);
         const done = rows.reduce((n, r) => n + r.completed_lessons, 0);
+        const badges = rows.filter((r) => r.badge_earned).length;
+
+        // The one to carry on with: the first level started but not
+        // finished, or failing that the first not started. Not the first
+        // incomplete lesson, which the API does not say.
+        const resume = rows.find((r) => r.completed_lessons > 0 && r.completed_lessons < r.total_lessons)
+            || rows.find((r) => r.completed_lessons === 0 && r.total_lessons > 0);
+
+        const hour = new Date().getHours();
+        const greeting = hour < 12 ? 'greeting.morning' : hour < 17 ? 'greeting.afternoon' : 'greeting.evening';
+
+        const name = (session.user()?.full_name || '').trim().split(/\s+/)[0] || '';
 
         clear(host).appendChild(page(
-            head(t('learn.welcomeBack'), t('learn.gentleSteps')),
+            head(name ? `${t(greeting)}, ${name}` : t(greeting), t('learn.gentleSteps')),
+
+            resume ? focusCard(resume) : null,
+
+            h('div.tiles', {},
+                tile('spark', String(done), t('profile.completed')),
+                tile('badge', String(badges), t('profile.badges')),
+                tile('clock', `${Math.max(0, total - done)}`, t('learn.upNext'))),
 
             progressRing(
                 total ? (done / total) * 100 : 0,
@@ -43,6 +63,10 @@ export async function levels(host) {
             h('ul.levels', {}, ...rows.map((row, i) => {
                 const level = row.level;
                 const complete = row.total_lessons > 0 && row.completed_lessons === row.total_lessons;
+
+                const pct = row.total_lessons
+                    ? Math.round((row.completed_lessons / row.total_lessons) * 100)
+                    : 0;
 
                 return h('li', {},
                     h('button.level', {
@@ -55,14 +79,21 @@ export async function levels(host) {
                             level.description
                                 ? h('span.level__note', { text: level.description })
                                 : null,
+                            h('span.level__track', {},
+                                h('span.level__fill', { style: { width: `${pct}%` } })),
                             h('span.level__state', {
                                 text: row.completed_lessons === 0
                                     ? t('learn.notStarted')
                                     : complete
                                         ? t('lesson.completed')
-                                        : t('learn.completedCount', { count: row.completed_lessons }),
+                                        : t('learn.lessonsCompleted', {
+                                            done: row.completed_lessons,
+                                            total: row.total_lessons,
+                                        }),
                             })),
-                        row.badge_earned ? h('span.level__badge', { text: t('learn.badgeEarned') }) : null));
+                        row.badge_earned
+                            ? h('span.level__badge', {}, icon('badge'))
+                            : h('span.level__go', {}, icon('arrow'))));
             })),
 
             h('div.note', {},
@@ -375,4 +406,42 @@ function showResult(host, lessonId, result) {
             }))));
 
     window.scrollTo(0, 0);
+}
+
+/* ------------------------------------------------------------------ */
+
+/**
+ * The one card that is allowed to be loud.
+ *
+ * Amber, gradient, its own shadow, at the top of the screen: somebody
+ * opening this app usually wants the next thing rather than a menu.
+ */
+function focusCard(row) {
+    const pct = row.total_lessons
+        ? Math.round((row.completed_lessons / row.total_lessons) * 100)
+        : 0;
+
+    return h('button.focus', {
+        type: 'button',
+        onclick: () => go(`/level/${encodeURIComponent(row.level.id)}`),
+    },
+        h('span.focus__rings', {}),
+        h('span.focus__body', {},
+            h('span.focus__kicker', { text: row.completed_lessons ? t('learn.continue') : t('learn.startFirst') }),
+            h('span.focus__title', { text: row.level.name }),
+            h('span.focus__meta', {
+                text: t('learn.lessonsCompleted', {
+                    done: row.completed_lessons,
+                    total: row.total_lessons,
+                }),
+            }),
+            h('span.focus__track', {}, h('span.focus__fill', { style: { width: `${pct}%` } }))),
+        h('span.focus__go', {}, icon('arrow')));
+}
+
+function tile(name, value, label) {
+    return h('div.tile', {},
+        h('span.tile__icon', {}, icon(name)),
+        h('span.tile__n', { text: value }),
+        h('span.tile__label', { text: label }));
 }

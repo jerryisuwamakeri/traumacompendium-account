@@ -263,6 +263,7 @@ a { color: var(--accent-deep); }
 
 .bar__nav { display: none; gap: 6px; }
 .bar__nav a {
+  display: inline-flex; align-items: center; gap: 9px;
   padding: 9px 15px; border-radius: var(--r-pill);
   text-decoration: none; color: var(--text-muted);
   font: 600 14px/1 'Plus Jakarta Sans', system-ui, sans-serif;
@@ -284,8 +285,8 @@ a { color: var(--accent-deep); }
   transition: transform var(--quick) var(--ease);
 }
 .leave:hover { transform: translateY(-1px); }
-.leave__key { display: none; opacity: 0.7; font-size: 11px; }
-@media (min-width: 560px) { .leave__key { display: inline; } }
+.leave .icon { width: 18px; height: 18px; }
+.leave__label { white-space: nowrap; }
 
 .tabs {
   position: fixed; inset: auto 0 0 0; z-index: 30;
@@ -295,13 +296,14 @@ a { color: var(--accent-deep); }
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 .tab {
-  min-height: 56px; display: grid; place-content: center;
+  min-height: 58px; display: grid; place-items: center; gap: 3px; align-content: center;
   text-decoration: none; color: var(--text-faint);
   font: 600 12.5px/1.2 'Plus Jakarta Sans', system-ui, sans-serif;
   position: relative;
   transition: color var(--quick) var(--ease);
 }
-.tab[aria-current] { color: var(--text); }
+.tab .icon { width: 22px; height: 22px; }
+.tab[aria-current] { color: var(--accent-deep); }
 .tab[aria-current]::before {
   content: '';
   position: absolute; top: 0; left: 50%; transform: translateX(-50%);
@@ -457,6 +459,117 @@ select {
 .card h2 { margin-top: 0; }
 
 /* ---------------------------------------------------------------- */
+/* Icons                                                             */
+/* ---------------------------------------------------------------- */
+
+.icon {
+  width: 20px; height: 20px; flex: none;
+  fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* ---------------------------------------------------------------- */
+/* The focus card: the one thing allowed to be loud                  */
+/* ---------------------------------------------------------------- */
+
+.focus {
+  position: relative; overflow: hidden;
+  width: 100%; display: flex; align-items: center; gap: 16px; text-align: start;
+  padding: 22px;
+  margin: -14px 0 22px;
+  border: 0; border-radius: var(--r-2xl);
+  background: linear-gradient(135deg, var(--amber1), var(--amber2) 58%, var(--accent));
+  color: var(--on-amber);
+  font: inherit; cursor: pointer;
+  box-shadow: var(--lift-amber);
+  transition: transform var(--quick) var(--ease), box-shadow var(--quick) var(--ease);
+}
+.focus:hover { transform: translateY(-3px); box-shadow: 0 18px 34px rgba(242, 177, 60, 0.55); }
+
+.focus__rings {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.26) 0 34px, transparent 35px),
+    radial-gradient(circle at 96% 72%, rgba(255, 255, 255, 0.16) 0 62px, transparent 63px),
+    radial-gradient(circle at 12% 96%, rgba(58, 42, 8, 0.1) 0 44px, transparent 45px);
+  pointer-events: none;
+}
+
+.focus__body { position: relative; display: grid; gap: 5px; flex: 1; min-width: 0; }
+.focus__kicker {
+  font: 700 11.5px/16px 'Plus Jakarta Sans', system-ui, sans-serif;
+  letter-spacing: 1.1px; text-transform: uppercase; opacity: 0.78;
+}
+.focus__title { font: 700 22px/28px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: -0.3px; }
+.focus__meta { font-size: 13.5px; opacity: 0.82; }
+.focus__track { height: 7px; margin-top: 7px; border-radius: var(--r-pill); background: rgba(58, 42, 8, 0.18); overflow: hidden; }
+.focus__fill { display: block; height: 100%; border-radius: var(--r-pill); background: var(--on-amber); transition: width var(--calm) var(--ease); }
+
+.focus__go {
+  position: relative; flex: none;
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: var(--r-pill); background: rgba(255, 255, 255, 0.4); color: var(--on-amber);
+}
+.focus__go .icon { width: 22px; height: 22px; stroke-width: 2; }
+
+/* ---------------------------------------------------------------- */
+/* Tiles                                                             */
+/* ---------------------------------------------------------------- */
+
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 22px; }
+.tile {
+  display: grid; gap: 3px; justify-items: center; text-align: center;
+  padding: 16px 8px;
+  background: var(--surface); border-radius: var(--r-xl);
+  box-shadow: var(--lift-resting);
+}
+.tile__icon {
+  width: 36px; height: 36px; display: grid; place-items: center;
+  border-radius: var(--r-pill); background: var(--primary-tint); color: var(--accent-deep);
+  margin-bottom: 4px;
+}
+.tile__n { font: 700 20px/1 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--text); }
+.tile__label {
+  font: 600 11px/14px 'Plus Jakarta Sans', system-ui, sans-serif;
+  letter-spacing: 0.8px; text-transform: uppercase; color: var(--text-faint);
+}
+
+/* ---------------------------------------------------------------- */
+/* A week of check-ins                                               */
+/* ---------------------------------------------------------------- */
+
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; align-items: end; margin: 6px 0 4px; }
+.week__day { display: grid; gap: 6px; justify-items: center; }
+.week__bar {
+  width: 100%; max-width: 34px; height: 76px;
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  display: flex; align-items: flex-end; overflow: hidden;
+}
+.week__fill {
+  width: 100%; border-radius: var(--r-md);
+  background: linear-gradient(180deg, var(--tertiary-soft), var(--tertiary));
+  transition: height var(--calm) var(--ease);
+}
+.week__label { font: 600 11px/1 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--text-faint); }
+.week__day--none .week__bar { border: 1px dashed var(--border-strong); background: transparent; }
+
+/* ---------------------------------------------------------------- */
+/* Badges                                                            */
+/* ---------------------------------------------------------------- */
+
+.badges { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.badges li {
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 9px 15px 9px 11px;
+  border-radius: var(--r-pill);
+  background: var(--success-tint); color: var(--success);
+  font: 600 13.5px/1 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+.badges .icon { width: 17px; height: 17px; }
+.badges li.is-locked { background: var(--surface-sunken); color: var(--text-faint); }
+
+/* ---------------------------------------------------------------- */
 /* Learn                                                             */
 /* ---------------------------------------------------------------- */
 
@@ -502,11 +615,18 @@ select {
 .level__name { font: 600 17px/23px 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: -0.1px; color: var(--text); }
 .level__note, .lesson-row__sub { color: var(--text-muted); font-size: 13.5px; line-height: 20px; }
 .level__state { margin-top: 2px; }
+.level__track { height: 5px; margin: 7px 0 4px; border-radius: var(--r-pill); background: var(--surface-sunken); overflow: hidden; }
+.level__fill { display: block; height: 100%; border-radius: var(--r-pill); background: linear-gradient(90deg, var(--amber1), var(--amber2)); transition: width var(--calm) var(--ease); }
+.level__go {
+  flex: none; width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: var(--r-pill); background: var(--primary-tint); color: var(--text-muted);
+}
+.level:hover .level__go { background: var(--amber2); color: var(--on-amber); }
 .level__badge {
   flex: none; align-self: center;
-  padding: 6px 12px; border-radius: var(--r-pill);
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: var(--r-pill);
   background: var(--success-tint); color: var(--success);
-  font: 600 11.5px/1 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
 .lesson-row__n {
@@ -770,7 +890,6 @@ select {
   .bar__nav a[aria-current] { background: var(--surface); }
 
   .leave { margin-top: auto; justify-content: center; min-height: 46px; }
-  .leave__key { display: inline; }
 
   main { min-width: 0; }
 

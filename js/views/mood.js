@@ -9,6 +9,7 @@
 import { api } from '../api.js';
 import { t } from '../i18n.js';
 import { h, clear, toast, spinner, empty, problem, confirmDialog, formatDate , pageHead, page, moodFace } from '../ui.js';
+import { icon } from '../icons.js';
 
 /*
  * The stored value stays English on purpose, and only the label is
@@ -158,6 +159,8 @@ export async function track(host) {
                 return;
             }
 
+            history.appendChild(weekStrip(items));
+
             history.appendChild(h('div.stats', {},
                 h('div.stat', {},
                     h('span.stat__n', {
@@ -235,4 +238,68 @@ export async function track(host) {
         history));
 
     await loadHistory();
+}
+
+/* ------------------------------------------------------------------ */
+
+/**
+ * The last seven days, one bar each.
+ *
+ * The app shows this and it is the most useful thing on the screen: a
+ * month of averages tells you less than seeing that Tuesday and Wednesday
+ * were both thin. A day with no check-in is an outline, not a zero, so a
+ * quiet week does not read as a bad one.
+ */
+function weekStrip(entries) {
+    const days = [];
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    for (let back = 6; back >= 0; back -= 1) {
+        const day = new Date(today);
+        day.setDate(today.getDate() - back);
+        days.push({ day, scores: [] });
+    }
+
+    for (const entry of entries) {
+        const when = new Date(entry.created_at);
+        when.setHours(0, 0, 0, 0);
+
+        const slot = days.find((d) => d.day.getTime() === when.getTime());
+        if (slot) slot.scores.push(entry.score);
+    }
+
+    const label = (d) => {
+        try {
+            return d.toLocaleDateString(document.documentElement.lang || 'en', { weekday: 'narrow' });
+        } catch {
+            return '';
+        }
+    };
+
+    return h('section', {},
+        h('h2', { text: t('track.thisWeek') }),
+        h('div.week', {}, ...days.map(({ day, scores }) => {
+            const average = scores.length
+                ? scores.reduce((a, b) => a + b, 0) / scores.length
+                : null;
+
+            const name = average === null
+                ? t('track.dayNoEntry', { day: label(day) })
+                : t('track.dayAnnounce', {
+                    day: label(day),
+                    label: t(SCALE[Math.round(average) - 1]?.key || 'mood.neutral'),
+                    value: average.toFixed(1),
+                });
+
+            return h(`div.week__day${average === null ? '.week__day--none' : ''}`, {
+                role: 'img',
+                'aria-label': name,
+            },
+                h('div.week__bar', {},
+                    average === null
+                        ? null
+                        : h('span.week__fill', { style: { height: `${(average / 5) * 100}%` } })),
+                h('span.week__label', { text: label(day) }));
+        })));
 }

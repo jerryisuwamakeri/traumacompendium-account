@@ -3,6 +3,8 @@
  */
 
 import { session } from './store.js';
+import { api } from './api.js';
+import { icon } from './icons.js';
 import { t, startLocale } from './i18n.js';
 import { route, setNotFound, startRouter, go, path, resolve } from './router.js';
 import { h, clear, toast } from './ui.js';
@@ -21,10 +23,10 @@ const barNav = document.getElementById('bar-nav');
 const tabs = document.getElementById('tabs');
 
 const SECTIONS = [
-    { to: '/learn', key: 'tab.learn' },
-    { to: '/journal', key: 'tab.journal' },
-    { to: '/track', key: 'tab.track' },
-    { to: '/profile', key: 'tab.profile' },
+    { to: '/learn', key: 'tab.learn', icon: 'learn' },
+    { to: '/journal', key: 'tab.journal', icon: 'journal' },
+    { to: '/track', key: 'tab.track', icon: 'track' },
+    { to: '/profile', key: 'tab.profile', icon: 'profile' },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -57,8 +59,38 @@ function leaveNow() {
     window.location.replace('https://www.google.com');
 }
 
+/**
+ * Signing out, properly.
+ *
+ * Tells the server first so the refresh token dies on its side too, then
+ * clears everything here whatever the network said. A reader on a
+ * borrowed machine must not stay signed in because a request timed out.
+ */
+async function logout() {
+    const refresh = session.get('refresh_token');
+
+    try {
+        if (refresh) await api.post('/auth/logout', { refresh_token: refresh });
+    } catch {
+        /* going anyway */
+    }
+
+    session.clear();
+
+    try {
+        navigator.serviceWorker?.controller?.postMessage('tc:forget');
+    } catch {
+        /* nothing cached */
+    }
+
+    drawChrome();
+    go('/', { replace: true });
+}
+
 function wireLeave() {
-    document.getElementById('leave')?.addEventListener('click', leaveNow);
+    document.getElementById('logout')?.addEventListener('click', () => {
+        void logout();
+    });
 
     let last = 0;
 
@@ -88,6 +120,14 @@ function here() {
 function drawChrome() {
     const signedIn = session.signedIn();
 
+    const label = document.querySelector('.leave__label');
+    const button = document.getElementById('logout');
+
+    if (label) label.textContent = t('profile.signOut');
+    if (button && !button.firstElementChild?.classList.contains('icon')) {
+        button.insertBefore(icon('logout'), button.firstChild);
+    }
+
     bar.hidden = !signedIn;
     tabs.hidden = !signedIn;
 
@@ -106,15 +146,13 @@ function drawChrome() {
 
         barNav.appendChild(h('a', {
             href: `#${s.to}`,
-            text: t(s.key),
             'aria-current': on ? 'page' : null,
-        }));
+        }, icon(s.icon), h('span', { text: t(s.key) })));
 
         tabs.appendChild(h('a.tab', {
             href: `#${s.to}`,
-            text: t(s.key),
             'aria-current': on ? 'page' : null,
-        }));
+        }, icon(s.icon), h('span', { text: t(s.key) })));
     }
 }
 

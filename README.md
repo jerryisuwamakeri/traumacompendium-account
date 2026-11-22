@@ -127,6 +127,8 @@ Run these after touching anything. All three must pass.
 ```
 python tools/check-keys.py      # every t('key') exists in all 8 catalogues
 python tools/check-imports.py   # every named import is really exported
+python tools/check-classes.py   # every class emitted has a rule behind it
+node tools/test-lock.mjs        # the PIN vault, against real WebCrypto
 node --input-type=module --check < js/app.js   # and each other module
 ```
 

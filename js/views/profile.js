@@ -11,6 +11,7 @@ import { t, LANGUAGES, setLocale, locale } from '../i18n.js';
 import { go } from '../router.js';
 import { h, clear, toast, spinner, problem, field, confirmDialog, applyFieldErrors , pageHead, page } from '../ui.js';
 import { pinCard } from './lock.js';
+import { icon } from '../icons.js';
 
 function card(title, ...body) {
     return h('section.card', {}, title ? h('h2', { text: title }) : null, ...body);
@@ -48,6 +49,7 @@ export async function profile(host) {
             nameCard(user),
             pinCard(),
             languageCard(),
+            badgesCard(rows),
             certificatesCard(rows),
             dataCard(),
 
@@ -379,4 +381,19 @@ async function deleteAccount() {
     document.body.appendChild(dialog);
     dialog.showModal();
     password.input.focus();
+}
+
+function badgesCard(rows) {
+    const earned = rows.filter((r) => r.badge_earned);
+
+    if (!earned.length) {
+        return card(t('profile.badges'),
+            h('p.quiet', { text: t('badges.badgesArriveAsYou') }));
+    }
+
+    return card(t('profile.badges'),
+        h('ul.badges', {}, ...rows.map((row) => h(`li${row.badge_earned ? '' : '.is-locked'}`, {},
+            icon(row.badge_earned ? 'badge' : 'shield'),
+            h('span', { text: row.level.name })))),
+        h('p.quiet', { text: t('profile.whatYouHaveReached') }));
 }

@@ -170,7 +170,7 @@ export function confirmDialog({ title, body, confirmLabel, tone = 'danger' }) {
                     onclick: () => done(false),
                     text: t('web.cancel'),
                 }),
-                h(`button.btn.btn--${tone}`, {
+                h(tone === 'danger' ? 'button.btn.btn--danger' : 'button.btn.btn--amber', {
                     type: 'button',
                     onclick: () => done(true),
                     text: confirmLabel,

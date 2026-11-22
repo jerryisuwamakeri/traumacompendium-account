@@ -27,14 +27,19 @@ MARK = '''<svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
 def bar():
     return f'''<header class="bar"><div class="bar__in">
 <a class="brand" href="#">{MARK}<span class="brand__name">TraumaCompendium</span></a>
-<nav class="bar__nav"><a href="#" aria-current="page">Learn</a><a href="#">Journal</a><a href="#">Track</a><a href="#">Profile</a></nav>
-<button class="leave"><span>Leave</span><span class="leave__key">Esc &times;2</span></button>
+<nav class="bar__nav">
+<a href="#" aria-current="page">{ico('learn')}<span>Learn</span></a>
+<a href="#">{ico('journal')}<span>Journal</span></a>
+<a href="#">{ico('track')}<span>Track</span></a>
+<a href="#">{ico('profile')}<span>Profile</span></a></nav>
+<button class="leave">{ico('logout')}<span class="leave__label">Logout</span></button>
 </div></header>'''
 
 
 def tabs(active='Learn'):
     cells = ''.join(
-        f'<a class="tab" href="#"{" aria-current=\"page\"" if n == active else ""}>{n}</a>'
+        f'<a class="tab" href="#"{" aria-current=\"page\"" if n == active else ""}>'
+        f'{ico(n.lower())}<span>{n}</span></a>'
         for n in ['Learn', 'Journal', 'Track', 'Profile'])
     return f'<nav class="tabs">{cells}</nav>'
 
@@ -104,6 +109,52 @@ LOCKUP = ("""<div class="lockup"><svg class="mark" viewBox="0 0 32 32" aria-hidd
 </g></svg><span>TraumaCompendium</span></div>""")
 
 
+
+ICON = {
+    'learn': ['M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5z', 'M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5z'],
+    'journal': ['M6 3h9l4 4v14H6z', 'M15 3v4h4', 'M9 12h6', 'M9 16h4'],
+    'track': ['M3 13h3l2.5-6 3.5 12 3-9 2 3h4'],
+    'profile': ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4.5 20a7.5 7.5 0 0 1 15 0'],
+    'logout': ['M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3', 'M15.5 15.5 19 12l-3.5-3.5', 'M19 12H9'],
+    'arrow': ['M5 12h13', 'M12.5 6.5 19 12l-6.5 5.5'],
+    'spark': ['M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.3 10.1 12.8 4.5 10.9 10.1 9z'],
+    'badge': ['M12 3.5 14.4 8l5 .8-3.6 3.6.8 5-4.6-2.4L7.4 17.4l.8-5L4.6 8.8l5-.8z'],
+    'shield': ['M12 3.5 19 6v5.5c0 4-3 7.3-7 9-4-1.7-7-5-7-9V6z'],
+    'clock': ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7.5V12l3 1.8'],
+}
+
+
+def ico(name):
+    paths = ''.join('<path d="%s"/>' % d for d in ICON[name])
+    return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">%s</svg>' % paths
+
+
+def tile(name, value, label):
+    return ('<div class="tile"><span class="tile__icon">%s</span>'
+            '<span class="tile__n">%s</span><span class="tile__label">%s</span></div>'
+            % (ico(name), value, label))
+
+
+FOCUS = ("""<button class="focus"><span class="focus__rings"></span>
+<span class="focus__body"><span class="focus__kicker">Continue learning</span>
+<span class="focus__title">Self Awareness</span>
+<span class="focus__meta">7 of 18 lessons completed</span>
+<span class="focus__track"><span class="focus__fill" style="width:39%"></span></span></span>
+<span class="focus__go">""" + ico('arrow') + """</span></button>""")
+
+
+WEEK_DAYS = [('M', 3.2), ('T', 2.0), ('W', None), ('T', 4.0), ('F', 3.6), ('S', 4.4), ('S', 3.0)]
+
+WEEK = ''.join(
+    ('<div class="week__day week__day--none"><div class="week__bar"></div>'
+     '<span class="week__label">%s</span></div>' % d)
+    if v is None else
+    ('<div class="week__day"><div class="week__bar">'
+     '<span class="week__fill" style="height:%d%%"></span></div>'
+     '<span class="week__label">%s</span></div>' % (round(v / 5 * 100), d))
+    for d, v in WEEK_DAYS)
+
+
 SCREENS = {}
 
 # ------------------------------------------------------------------ gate
@@ -160,15 +211,21 @@ LEVELS = [
     (6, 'Advanced Healing and Leadership', 'For those going on to hold the work for others.', 'Not started', False),
 ]
 
+PCT = {1: 100, 2: 39, 3: 0, 4: 0, 5: 0, 6: 0}
+
 rows = ''.join(f'''<li><button class="level">
 <span class="level__n">{n:02d}</span>
 <span class="level__body"><span class="level__name">{name}</span>
-<span class="level__note">{note}</span><span class="level__state">{state}</span></span>
-{'<span class="level__badge">Badge earned</span>' if badge else ''}
+<span class="level__note">{note}</span>
+<span class="level__track"><span class="level__fill" style="width:{PCT[n]}%"></span></span>
+<span class="level__state">{state}</span></span>
+{'<span class="level__badge">' + ico('badge') + '</span>' if badge else '<span class="level__go">' + ico('arrow') + '</span>'}
 </button></li>''' for n, name, note, state, badge in LEVELS)
 
 SCREENS['learn'] = ('Learn', doc('Learn', f'''{bar()}<main>
 <div class="page">{canopy("Welcome back", "Take gentle steps today")}<div class="shell">
+{FOCUS}
+<div class="tiles">{tile('spark', '26', 'Completed')}{tile('badge', '1', 'Badges')}{tile('clock', '73', 'Up next')}</div>
 {ring(26, "26 of 99 lessons completed", "No pace to keep up with")}
 <ul class="levels">{rows}</ul>
 <div class="note"><h3>No pace to keep up with</h3><p>One lesson a week is enough. Progress stays where you left it.</p></div>
@@ -306,7 +363,9 @@ SCREENS['track'] = ('Track', doc('Track', f'''{bar()}<main>
 <h2>A note, if you want one</h2>
 <textarea class="note-input" rows="4" placeholder="What is your body noticing? Leave this empty if you would rather."></textarea>
 <div class="actions"><button class="btn btn--amber">Log this check in</button></div></form>
-<hr class="rule"><h2>Your last 30 days</h2>
+<hr class="rule">
+<section><h2>This week</h2><div class="week">{WEEK}</div></section>
+<h2>Your last 30 days</h2>
 <div class="stats"><div class="stat"><span class="stat__n">3.4</span><span class="stat__label">Average out of 5</span></div>
 <div class="stat"><span class="stat__n">18</span><span class="stat__label">this month</span></div></div>
 <section><h2>Words you reached for</h2><ul class="bars">{bars}</ul></section>
@@ -338,6 +397,14 @@ SCREENS['profile'] = ('Profile', doc('Profile', f'''{bar()}<main>
 <section class="card"><h2>Language</h2>
 <select><option>English</option><option>Naij\u00e1</option><option>Hausa</option><option>Yor\u00f9b\u00e1</option><option>Igbo</option><option>Kiswahili</option><option>Fran\u00e7ais</option><option>\u0627\u0644\u0639\u0631\u0628\u064a\u0629</option></select>
 <p class="quiet">The choice stays on this device and is sent with every lesson request.</p></section>
+
+<section class="card"><h2>Badges</h2>
+<ul class="badges">
+<li>{ico('badge')}<span>Understanding Trauma</span></li>
+<li class="is-locked">{ico('shield')}<span>Self Awareness</span></li>
+<li class="is-locked">{ico('shield')}<span>Regulation and Stabilisation</span></li>
+</ul>
+<p class="quiet">What you have reached so far</p></section>
 
 <section class="card"><h2>Certificates</h2>
 <ul class="plain"><li><span>Understanding Trauma</span><code class="serial">TC-4H8F-ECFE-JEWN</code></li></ul>
