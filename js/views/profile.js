@@ -101,26 +101,77 @@ export async function profile(host) {
 
 /* ------------------------------------------------------------------ */
 
-function avatarCard(user) {
-    const img = h('div.avatar', {}, h('span.avatar__initial', {
-        text: (user.full_name || '?').trim().charAt(0).toUpperCase(),
-    }));
+export function avatarCard(user) {
+    const initial = (user.full_name || '?').trim().charAt(0).toUpperCase() || '?';
+
+    const img = h('div.avatar', {}, h('span.avatar__initial', { text: initial }));
+
+    const showInitial = () => {
+        clear(img).appendChild(h('span.avatar__initial', { text: initial }));
+    };
+
+    const showPicture = (url) => {
+        clear(img).appendChild(h('img', { src: url, alt: '' }));
+    };
 
     if (user.has_avatar) {
         void api.avatarUrl().then((url) => {
-            if (!url) return;
-            clear(img).appendChild(h('img', { src: url, alt: '' }));
+            if (url) showPicture(url);
         });
     }
 
-    const input = h('input', {
+    const remove = h('button.btn.btn--quiet.btn--small', {
+        type: 'button',
+        text: t('journal.delete'),
+        hidden: !user.has_avatar,
+        onclick: async () => {
+            remove.disabled = true;
+
+            try {
+                await api.del('/users/me/avatar');
+                showInitial();
+                remove.hidden = true;
+                user.has_avatar = false;
+            } catch (err) {
+                toast(err.message, 'bad');
+            } finally {
+                remove.disabled = false;
+            }
+        },
+    });
+
+    /*
+     * A label rather than a button that calls input.click().
+     *
+     * The input used to carry `hidden`, which the stylesheet turns into
+     * display: none, and a file input that is display: none cannot be
+     * opened programmatically in Safari, on iOS, or in several Android
+     * browsers. Nothing happened and nothing said why. A label pointing
+     * at the input opens the picker natively everywhere, and it is the
+     * accessible way round in any case.
+     */
+    const id = 'avatar-file';
+
+    const pick = h('label.btn.btn--quiet.btn--small', { for: id }, t('profile.edit'));
+
+    const busy = (on) => {
+        pick.classList.toggle('is-busy', on);
+        pick.textContent = on ? t('web.working') : t('profile.edit');
+        input.disabled = on;
+    };
+
+    const input = h('input.vh', {
+        id,
         type: 'file',
+        name: 'avatar',
         accept: 'image/jpeg,image/png,image/webp',
-        hidden: true,
         onchange: async () => {
             const file = input.files && input.files[0];
             if (!file) return;
 
+            // Checked here as well as on the server, because the server's
+            // answer to an oversized body is often a 413 with no JSON in
+            // it, and "something went wrong" is not worth the wait.
             if (file.size > 6 * 1024 * 1024) {
                 toast(t('web.pictureTooBig'), 'bad');
                 input.value = '';
@@ -130,15 +181,23 @@ function avatarCard(user) {
             const form = new FormData();
             form.append('avatar', file);
 
+            busy(true);
+
             try {
                 await api.post('/users/me/avatar', form);
-                toast(t('web.saved'));
 
                 const url = await api.avatarUrl();
-                if (url) clear(img).appendChild(h('img', { src: url, alt: '' }));
+                if (url) showPicture(url);
+
+                remove.hidden = false;
+                user.has_avatar = true;
+                toast(t('web.saved'));
             } catch (err) {
-                toast(err.message, 'bad');
+                toast(err.status === 413 ? t('web.pictureTooBig') : err.message, 'bad');
             } finally {
+                busy(false);
+                // Cleared, or choosing the same file twice fires no change
+                // event and the second attempt looks like nothing again.
                 input.value = '';
             }
         },
@@ -146,29 +205,7 @@ function avatarCard(user) {
 
     return card(null, h('div.avatar-row', {},
         img,
-        h('div', {},
-            h('button.btn.btn--quiet.btn--small', {
-                type: 'button',
-                text: t('profile.edit'),
-                onclick: () => input.click(),
-            }),
-            user.has_avatar
-                ? h('button.btn.btn--quiet.btn--small', {
-                    type: 'button',
-                    text: t('journal.delete'),
-                    onclick: async () => {
-                        try {
-                            await api.del('/users/me/avatar');
-                            clear(img).appendChild(h('span.avatar__initial', {
-                                text: (user.full_name || '?').charAt(0).toUpperCase(),
-                            }));
-                        } catch (err) {
-                            toast(err.message, 'bad');
-                        }
-                    },
-                })
-                : null,
-            input)));
+        h('div.avatar-actions', {}, pick, remove, input)));
 }
 
 function nameCard(user) {

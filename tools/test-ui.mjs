@@ -60,7 +60,10 @@ function makeElement(tag) {
         Object.defineProperty(el, prop, { get: () => tag, configurable: true });
     }
 
-    for (const prop of ['id', 'name', 'value', 'placeholder', 'autocomplete', 'required', 'rows', 'maxlength', 'href', 'src', 'hidden', 'disabled', 'textContent', 'title']) {
+    // 'type' is here because a real input has a settable type property,
+    // and h() prefers properties to attributes. Leaving it out made the
+    // stub quietly take a different branch than the browser does.
+    for (const prop of ['id', 'name', 'type', 'value', 'placeholder', 'autocomplete', 'required', 'rows', 'maxlength', 'href', 'src', 'hidden', 'disabled', 'textContent', 'title']) {
         if (!(prop in el)) el[prop] = '';
     }
 
@@ -176,6 +179,31 @@ check('it has a textarea to write in', tags.includes('TEXTAREA'));
 check('it has a title field', nodes.some((n) => n.tagName === 'INPUT' && n.name === 'title'));
 check('it has at least two buttons', tags.filter((x) => x === 'BUTTON').length >= 2);
 check('it has the canopy header', nodes.some((n) => n.classList && n.classList.contains('canopy')));
+
+/* ------------------------------------------------------------------ */
+/* The avatar picker                                                    */
+
+const { avatarCard } = await import('../js/views/profile.js');
+
+const avatar = avatarCard({ full_name: 'Grace Adeyemi', has_avatar: false });
+const parts = walk(avatar);
+
+const fileInput = parts.find((n) => n.tagName === 'INPUT' && n.type === 'file');
+const label = parts.find((n) => n.tagName === 'LABEL');
+
+check('there is a file input', Boolean(fileInput));
+check('it is named avatar, as the API expects', fileInput && fileInput.name === 'avatar');
+
+/*
+ * The bug: the input carried `hidden`, the stylesheet turns that into
+ * display: none, and a display: none file input cannot be opened in
+ * Safari or on iOS. Nothing happened and nothing said why.
+ */
+check('the input is NOT hidden', fileInput && fileInput.hidden !== true);
+check('it is visually hidden instead', fileInput && fileInput.classList.contains('vh'));
+
+check('a label points at it', Boolean(label) && label.attributes.for === fileInput.id);
+check('the label has a caption', Boolean(label) && walk(label).length > 1);
 
 console.log(failures === 0 ? '\nall good' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

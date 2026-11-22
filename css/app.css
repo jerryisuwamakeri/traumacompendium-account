@@ -814,6 +814,28 @@ select {
 /* ---------------------------------------------------------------- */
 
 .avatar-row { display: flex; gap: 18px; align-items: center; }
+.avatar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/*
+ * Hidden to the eye, present to everything else.
+ *
+ * display: none would be simpler and would break the upload: a file
+ * input that is display: none cannot be opened programmatically in
+ * Safari or on iOS, and its label would have nothing to point at.
+ */
+.vh {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.vh:focus-visible + .btn, .btn.is-busy { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
+.btn.is-busy { opacity: 0.6; cursor: progress; }
+label.btn { cursor: pointer; }
 .avatar {
   flex: none; width: 80px; height: 80px;
   border-radius: var(--r-pill); overflow: hidden;

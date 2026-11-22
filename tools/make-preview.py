@@ -388,7 +388,8 @@ SCREENS['profile'] = ('Profile', doc('Profile', f'''{bar()}<main>
 
 <section class="card"><div class="avatar-row">
 <div class="avatar"><span class="avatar__initial">G</span></div>
-<div><button class="btn btn--quiet btn--small">Edit</button></div></div></section>
+<div class="avatar-actions"><label class="btn btn--quiet btn--small" for="avatar-file">Edit</label>
+<input class="vh" id="avatar-file" type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></div></div></section>
 
 <div class="stats"><div class="stat"><span class="stat__n">26/99</span><span class="stat__label">Lessons completed</span></div>
 <div class="stat"><span class="stat__n">1</span><span class="stat__label">Badges</span></div></div>
