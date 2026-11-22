@@ -34,7 +34,8 @@ export async function profile(host) {
         clear(host).appendChild(page(
             pageHead(user.full_name, user.email),
 
-            avatarCard(user),
+            h('div.profile-grid', {},
+                avatarCard(user),
 
             h('div.stats', {},
                 h('div.stat', {},
@@ -87,6 +88,8 @@ export async function profile(host) {
                         go('/', { replace: true });
                     },
                 })),
+
+            ),
 
             h('p.quiet.centred', { text: t('profile.traumacompendiumTraumaInformedAnd') })));
     } catch (err) {
@@ -248,7 +251,7 @@ function certificatesCard(rows) {
 }
 
 function dataCard() {
-    return card(t('journal.yourCopy'),
+    const box = card(t('journal.yourCopy'),
         h('p', { text: t('journal.everyEntryInOne') }),
 
         h('div.actions', {},
@@ -273,6 +276,9 @@ function dataCard() {
             text: t('deleteAccount.deleteNow'),
             onclick: deleteAccount,
         }));
+
+    box.classList.add('profile-wide');
+    return box;
 }
 
 /**

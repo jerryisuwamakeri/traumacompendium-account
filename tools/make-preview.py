@@ -96,12 +96,22 @@ def face(score):
             f'<path d="{MOUTHS[score - 1]}"/></svg>')
 
 
+LOCKUP = ("""<div class="lockup"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+<circle cx="16" cy="16" r="16" fill="currentColor"/>
+<g transform="translate(7.68 6.69) scale(.69333)" fill="var(--surface)">
+<path d="M12 13.4C9.6 13.4 7 11.6 6.4 8.2c-.1-.6.4-1.1 1-1 3.4.6 5.2 3.2 5.2 5.6v.6z"/>
+<path d="M12 13.4c2.4 0 5-1.8 5.6-5.2.1-.6-.4-1.1-1-1-3.4.6-5.2 3.2-5.2 5.6v.6z"/>
+<path d="M12 12.6v6.2" stroke="var(--surface)" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+</g></svg><span>TraumaCompendium</span></div>""")
+
+
 SCREENS = {}
 
 # ------------------------------------------------------------------ gate
 
 SCREENS['sign-in'] = ('Sign in', doc('Sign in', f'''
 <div class="gate"><div class="gate__card">
+{LOCKUP}
 <h1>Welcome back</h1>
 <p class="gate__lede">A private, unhurried place to understand what happened and to steady yourself.</p>
 <form>
@@ -116,6 +126,7 @@ SCREENS['sign-in'] = ('Sign in', doc('Sign in', f'''
 
 SCREENS['lock'] = ('The PIN lock', doc('Locked', f'''
 <div class="gate"><div class="gate__card">
+{LOCKUP}
 <h1>Welcome back</h1>
 <p class="gate__lede">The app asks for your PIN when you come back</p>
 <form>
@@ -127,6 +138,7 @@ SCREENS['lock'] = ('The PIN lock', doc('Locked', f'''
 
 SCREENS['lock-wait'] = ('Locked, guessing slowed', doc('Locked', f'''
 <div class="gate"><div class="gate__card">
+{LOCKUP}
 <h1>Welcome back</h1>
 <p class="gate__lede">The app asks for your PIN when you come back</p>
 <form>
@@ -377,6 +389,14 @@ def build():
 <iframe src="screens/{slug}.html" title="{title}" loading="lazy"></iframe>
 </figure>''')
 
+    wide = []
+    for slug, (title, html) in SCREENS.items():
+        if slug in ('learn', 'journal', 'track', 'profile', 'lesson', 'sign-in'):
+            wide.append(f'''<figure class="shot shot--wide">
+<figcaption><strong>{title}</strong><a href="screens/{slug}.html" target="_blank">open on its own</a></figcaption>
+<div class="deskwrap"><iframe src="screens/{slug}.html" title="{title} on a desktop" loading="lazy"></iframe></div>
+</figure>''')
+
     index = f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -398,6 +418,14 @@ figcaption {{ display:flex; justify-content:space-between; align-items:baseline;
   font:600 14px/1.3 'Plus Jakarta Sans',system-ui,sans-serif; }}
 figcaption a {{ font-size:12.5px; color:var(--muted); }}
 iframe {{ display:block; width:100%; height:760px; border:0; background:#fff8e1; }}
+h2 {{ font:700 clamp(1.2rem,2.4vw,1.6rem)/1.2 'Plus Jakarta Sans',system-ui,sans-serif;
+  letter-spacing:-.02em; margin:48px 0 6px; }}
+.note {{ color:var(--muted); max-width:66ch; margin:0 0 24px; font-size:15px; }}
+.grid--wide {{ grid-template-columns:1fr; }}
+@media (min-width:1500px) {{ .grid--wide {{ grid-template-columns:repeat(2,1fr); }} }}
+.deskwrap {{ height:506px; overflow:hidden; }}
+.deskwrap iframe {{ width:1280px; height:920px; transform:scale(.55); transform-origin:0 0; }}
+.shot--wide iframe {{ background:#fff8e1; }}
 @media (prefers-color-scheme: dark) {{ iframe {{ background:#1f160f; }} }}
 </style></head><body>
 
@@ -412,8 +440,17 @@ the browser does not repaint it.</p>
 to watch them reflow; the bar swaps its links for the bottom tabs at 720px.</p>
 </div>
 
+<h2>On a phone, 390px</h2>
 <div class="grid">
 {''.join(frames)}
+</div>
+
+<h2>On a desktop, 1280px</h2>
+<p class="note">The bar becomes a rail down the left, the reading column widens,
+and the lists that were stacked for want of room go two and three across.
+Shown scaled to fit; open one on its own to see it at full size.</p>
+<div class="grid grid--wide">
+{''.join(wide)}
 </div>
 
 </body></html>'''

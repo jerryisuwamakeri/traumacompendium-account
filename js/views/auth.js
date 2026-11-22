@@ -10,11 +10,12 @@ import { api, ApiError } from '../api.js';
 import { session } from '../store.js';
 import { t, LANGUAGES, setLocale, locale } from '../i18n.js';
 import { go } from '../router.js';
-import { h, clear, toast, field, applyFieldErrors } from '../ui.js';
+import { h, clear, toast, field, applyFieldErrors , brandLockup } from '../ui.js';
 
 function shell(title, lede, ...body) {
     return h('div.gate', {},
         h('div.gate__card', {},
+            brandLockup(),
             h('h1', { text: title }),
             lede ? h('p.gate__lede', { text: lede }) : null,
             ...body));

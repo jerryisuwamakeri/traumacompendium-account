@@ -7,10 +7,11 @@ import { session } from '../store.js';
 import { t } from '../i18n.js';
 import { go } from '../router.js';
 import * as vault from '../lock.js';
-import { h, clear, toast, field, confirmDialog } from '../ui.js';
+import { h, clear, toast, field, confirmDialog , brandLockup } from '../ui.js';
 
 function shell(title, lede, ...body) {
     return h('div.gate', {}, h('div.gate__card', {},
+        brandLockup(),
         h('h1', { text: title }),
         lede ? h('p.gate__lede', { text: lede }) : null,
         ...body));

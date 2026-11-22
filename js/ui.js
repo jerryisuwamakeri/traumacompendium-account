@@ -317,3 +317,27 @@ export function page(...body) {
 
     return h('div.page', {}, ...out);
 }
+
+/** The sprout and the wordmark, for screens that have no bar above them. */
+export function brandLockup() {
+    const mark = svg('svg', { class: 'mark', viewBox: '0 0 32 32', 'aria-hidden': 'true' },
+        svg('circle', { cx: '16', cy: '16', r: '16', fill: 'currentColor' }));
+
+    const glyph = svg('g', {
+        transform: 'translate(7.68 6.69) scale(.69333)',
+        fill: 'var(--surface)',
+    },
+        svg('path', { d: 'M12 13.4C9.6 13.4 7 11.6 6.4 8.2c-.1-.6.4-1.1 1-1 3.4.6 5.2 3.2 5.2 5.6v.6z' }),
+        svg('path', { d: 'M12 13.4c2.4 0 5-1.8 5.6-5.2.1-.6-.4-1.1-1-1-3.4.6-5.2 3.2-5.2 5.6v.6z' }),
+        svg('path', {
+            d: 'M12 12.6v6.2',
+            stroke: 'var(--surface)',
+            'stroke-width': '1.9',
+            'stroke-linecap': 'round',
+            fill: 'none',
+        }));
+
+    mark.appendChild(glyph);
+
+    return h('div.lockup', {}, mark, h('span', { text: 'TraumaCompendium' }));
+}

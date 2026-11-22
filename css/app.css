@@ -705,6 +705,120 @@ select {
 }
 
 /* ---------------------------------------------------------------- */
+/* The lockup, where there is no bar above                           */
+/* ---------------------------------------------------------------- */
+
+.lockup {
+  display: inline-flex; align-items: center; gap: 11px;
+  margin-bottom: 24px;
+  color: var(--primary);
+  font: 800 17px/1 'Plus Jakarta Sans', system-ui, sans-serif;
+  letter-spacing: -0.4px;
+}
+.lockup .mark { width: 36px; height: 36px; }
+.lockup span { color: var(--text); }
+
+/* ---------------------------------------------------------------- */
+/* Desktop                                                           */
+/* ---------------------------------------------------------------- */
+
+/*
+ * Up to here the layout is the phone's, because up to here the screen is
+ * a phone's. Past it the page stops being a tall column in the middle of
+ * an empty desk: the bar turns into a rail down the left, the reading
+ * column widens to its own comfortable measure, and the lists that were
+ * stacked because there was no room get the room.
+ *
+ * :has() rather than a class, so nothing in the JavaScript has to know
+ * about any of it. The rail only exists when the bar does, which is to
+ * say when somebody is signed in; the sign-in screen keeps the whole
+ * width to centre itself in.
+ */
+@media (min-width: 1024px) {
+  body:has(#bar:not([hidden])) {
+    display: grid;
+    grid-template-columns: 272px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  body:has(#bar:not([hidden])) .bar {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    background: transparent;
+    border-inline-end: 1px solid var(--border);
+  }
+
+  .bar__in {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    height: 100%;
+    max-width: none;
+    padding: 26px 20px calc(26px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .brand { margin: 0 0 22px; font-size: 17px; padding-inline: 10px; }
+  .brand .mark { width: 34px; height: 34px; }
+
+  .bar__nav { display: flex; flex-direction: column; gap: 3px; }
+  .bar__nav a { padding: 12px 14px; font-size: 15px; }
+  .bar__nav a[aria-current] { background: var(--surface); }
+
+  .leave { margin-top: auto; justify-content: center; min-height: 46px; }
+  .leave__key { display: inline; }
+
+  main { min-width: 0; }
+
+  .shell { max-width: 980px; padding-inline: clamp(28px, 4vw, 56px); }
+  .page { padding-bottom: 64px; }
+
+  .canopy { padding-top: 34px; }
+  .canopy .shell { padding-bottom: 50px; }
+  .canopy h1 { font-size: 34px; line-height: 41px; letter-spacing: -0.6px; }
+
+  /* The lists stop being one long column. */
+  .levels, .entries { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .levels li, .entries li { margin: 0; }
+  .level, .entry { height: 100%; }
+
+  .lessons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .lessons li { margin: 0; }
+  .lesson-row { height: 100%; }
+
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .checkins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .checkins li { margin: 0; }
+
+  /* The reader keeps its measure; it is the one thing width would hurt. */
+  .reader { max-width: 68ch; }
+
+  .toast { left: auto; right: 32px; bottom: 32px; transform: none; }
+}
+
+/*
+ * Wider still, and the profile and the check-in stop running down the
+ * page one card at a time.
+ */
+@media (min-width: 1320px) {
+  body:has(#bar:not([hidden])) { grid-template-columns: 292px minmax(0, 1fr); }
+
+  .shell { max-width: 1120px; }
+
+  .profile-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .profile-grid > * { margin-bottom: 0; }
+  .profile-grid > .profile-wide { grid-column: 1 / -1; }
+
+  .levels, .entries { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------------------------------------------------------------- */
 /* States                                                            */
 /* ---------------------------------------------------------------- */
 
