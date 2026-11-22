@@ -57,7 +57,20 @@ for path in files:
         if target not in exports:
             problems.append('%s star-imports missing %s' % (os.path.basename(path), spec))
 
+# Every module must also be in the worker's precache, or the app loads
+# online and fails offline, which is the one failure nobody reproduces.
+sw = io.open(os.path.join(root, 'sw.js'), encoding='utf-8').read()
+precached = set(re.findall(r"'([\w./-]+\.js)'", sw))
+
+for path in files:
+    rel = os.path.relpath(path, root).replace(os.sep, '/')
+    if rel not in precached:
+        problems.append('%s is not in the sw.js precache' % rel)
+
 print('named imports checked: %d' % checked)
+print('modules precached    : %d of %d' % (
+    sum(1 for p in files if os.path.relpath(p, root).replace(os.sep, '/') in precached),
+    len(files)))
 
 for p in problems:
     print('  ' + p)

@@ -5,8 +5,9 @@
 import { session } from './store.js';
 import { api } from './api.js';
 import { icon } from './icons.js';
+import * as progress from './progress.js';
 import { t, startLocale } from './i18n.js';
-import { route, setNotFound, startRouter, go, path, resolve } from './router.js';
+import { route, setNotFound, startRouter, setNavigator, go, path, resolve } from './router.js';
 import { h, clear, toast } from './ui.js';
 
 import * as auth from './views/auth.js';
@@ -261,6 +262,20 @@ async function resolveAgain() {
     await resolve();
 }
 
+/*
+ * A screen change counts as work even when it fetches nothing, because
+ * some of them do not and the page still changes under the reader.
+ */
+async function navigate() {
+    progress.start();
+
+    try {
+        await resolve();
+    } finally {
+        progress.done();
+    }
+}
+
 window.addEventListener('tc:signed-out', () => {
     drawChrome();
     toast(t('web.signedOut'), 'bad');
@@ -307,6 +322,7 @@ async function start() {
 
     armIdle();
     drawChrome();
+    setNavigator(navigate);
     await startRouter();
 }
 

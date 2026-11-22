@@ -72,10 +72,17 @@ export async function resolve() {
     if (notFound) await notFound({ pathname });
 }
 
+/** Set by the app so every hash change can show the bar. */
+let onNavigate = resolve;
+
+export function setNavigator(fn) {
+    onNavigate = fn;
+}
+
 export function startRouter() {
     window.addEventListener('hashchange', () => {
-        void resolve();
+        void onNavigate();
     });
 
-    return resolve();
+    return onNavigate();
 }

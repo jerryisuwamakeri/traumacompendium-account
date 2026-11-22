@@ -7,6 +7,7 @@
  */
 
 import { session } from './store.js';
+import * as progress from './progress.js';
 
 export const BASE = 'https://api.traumacompendium.org/api/v1';
 
@@ -112,12 +113,16 @@ async function send(method, path, { body, query, auth = true, raw = false, retry
 
     let res;
 
+    progress.start();
+
     try {
         res = await fetch(url(path, query), { method, headers, body: payload });
     } catch {
         // fetch only rejects on a network fault, never on a status, so this
         // is the one place where "no connection" is distinguishable.
         throw new ApiError('No connection. Check your network and try again.', { offline: true });
+    } finally {
+        progress.done();
     }
 
     if (res.status === 401 && auth && retry) {
@@ -161,6 +166,8 @@ export const api = {
 
     /** The paginated shape: data plus meta, which `send` drops. */
     async list(path, query) {
+        progress.start();
+
         const res = await fetch(url(path, query), {
             headers: {
                 Accept: 'application/json',
@@ -168,6 +175,8 @@ export const api = {
             },
         }).catch(() => {
             throw new ApiError('No connection. Check your network and try again.', { offline: true });
+        }).finally(() => {
+            progress.done();
         });
 
         if (res.status === 401) {

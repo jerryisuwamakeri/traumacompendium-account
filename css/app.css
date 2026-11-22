@@ -202,6 +202,42 @@ a { color: var(--accent-deep); }
 .page { padding-bottom: 110px; }
 .rule { border: 0; border-top: 1px solid var(--border); margin: 32px 0; }
 
+/* ---------------------------------------------------------------- */
+/* The bar across the top                                            */
+/* ---------------------------------------------------------------- */
+
+/*
+ * Three pixels, above everything, outside the safe area so it is not
+ * hidden under a notch. It is the only thing on the page that moves
+ * quickly: the rest of the app is deliberately unhurried, and a
+ * progress indicator that dawdles defeats its own purpose.
+ */
+.progress {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px); left: 0; right: 0;
+  height: 3px; z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms var(--ease);
+}
+
+.progress.is-on { opacity: 1; }
+
+.progress span {
+  display: block;
+  width: 0; height: 100%;
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+  background: linear-gradient(90deg, var(--amber1), var(--amber2) 55%, var(--accent));
+  box-shadow: 0 0 10px rgba(242, 177, 60, 0.75), 0 0 3px rgba(242, 100, 30, 0.5);
+  transition: width 180ms var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Still shown, because it carries information, but it stops creeping
+     and simply sits while the work happens. */
+  .progress span { transition: none; }
+}
+
 .skip { position: absolute; left: -9999px; }
 .skip:focus {
   left: 12px; top: 12px; z-index: 60;

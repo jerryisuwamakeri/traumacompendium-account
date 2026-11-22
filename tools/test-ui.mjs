@@ -35,6 +35,7 @@ function makeElement(tag) {
         classList: {
             _set: new Set(),
             add(...n) { n.forEach((x) => this._set.add(x)); },
+            remove(...n) { n.forEach((x) => this._set.delete(x)); },
             toggle(n, on) { if (on) this._set.add(n); else this._set.delete(n); },
             contains(n) { return this._set.has(n); },
         },
@@ -70,12 +71,19 @@ function makeElement(tag) {
     return el;
 }
 
+const progressHost = makeElement('div');
+progressHost.appendChild(makeElement('span'));
+progressHost.firstElementChild = progressHost.children[0];
+
+globalThis.requestAnimationFrame = (fn) => setTimeout(fn, 8);
+globalThis.cancelAnimationFrame = (id) => clearTimeout(id);
+
 globalThis.document = {
     createElement: makeElement,
     createTextNode: (text) => Object.assign(Object.create(Node.prototype), { nodeType: 3, nodeValue: String(text) }),
     createElementNS: (_ns, tag) => makeElement(tag),
     documentElement: { lang: 'en' },
-    getElementById: () => null,
+    getElementById: (id) => (id === 'progress' ? progressHost : null),
     querySelector: () => null,
     body: makeElement('body'),
     addEventListener() {},
@@ -204,6 +212,51 @@ check('it is visually hidden instead', fileInput && fileInput.classList.contains
 
 check('a label points at it', Boolean(label) && label.attributes.for === fileInput.id);
 check('the label has a caption', Boolean(label) && walk(label).length > 1);
+
+/* ------------------------------------------------------------------ */
+/* The bar across the top                                               */
+
+const progress = await import('../js/progress.js');
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const showing = () => progressHost.classList.contains('is-on');
+const width = () => parseFloat(progressHost.firstElementChild.style.width || '0');
+
+progress.start();
+check('nothing flashes for a fast request', !showing());
+
+await wait(260);
+check('it appears once the request is slow', showing());
+check('it has started moving', width() > 0);
+
+// Counted, not timed: a second request must not let the first finish it.
+progress.start();
+progress.done();
+check('one of two finishing leaves it running', showing());
+
+progress.done();
+await wait(60);
+check('the last one finishes it', width() === 100, String(width()));
+
+await wait(560);
+check('and then it goes away', !showing());
+
+// A failure must not leave it hanging across the screen forever.
+progress.start();
+await wait(260);
+check('running again', showing());
+progress.reset();
+await wait(560);
+check('reset clears it', !showing());
+
+// done() with nothing in flight must not throw or flicker.
+let strayError = null;
+try {
+    progress.done();
+} catch (e) {
+    strayError = e;
+}
+check('a stray done is harmless', strayError === null && !showing());
 
 console.log(failures === 0 ? '\nall good' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

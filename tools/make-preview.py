@@ -50,6 +50,9 @@ def field(label, value='', hint='', kind='text', placeholder=''):
             f'<input type="{kind}" value="{value}" placeholder="{placeholder}">{h}</div>')
 
 
+BAR = '<div class="progress is-on"><span style="width:62%"></span></div>'
+
+
 def doc(title, body, chrome=True):
     return f'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -59,7 +62,7 @@ def doc(title, body, chrome=True):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="../css/app.css">
-</head><body>{body}</body></html>'''
+</head><body>{BAR if 'class="bar"' in body else ''}{body}</body></html>'''
 
 
 

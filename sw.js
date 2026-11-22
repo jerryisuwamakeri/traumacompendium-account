@@ -39,6 +39,8 @@ const PRECACHE = [
     'js/lock.js',
     'js/i18n.js',
     'js/router.js',
+    'js/progress.js',
+    'js/icons.js',
     'js/ui.js',
     'js/richtext.js',
     'js/views/auth.js',
