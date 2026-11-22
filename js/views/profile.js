@@ -393,7 +393,11 @@ function badgesCard(rows) {
 
     return card(t('profile.badges'),
         h('ul.badges', {}, ...rows.map((row) => h(`li${row.badge_earned ? '' : '.is-locked'}`, {},
-            icon(row.badge_earned ? 'badge' : 'shield'),
+            icon(row.badge_earned
+                ? 'badge'
+                : row.total_lessons > 0 && row.completed_lessons === row.total_lessons
+                    ? 'check'
+                    : 'shield'),
             h('span', { text: row.level.name })))),
         h('p.quiet', { text: t('profile.whatYouHaveReached') }));
 }

@@ -18,7 +18,18 @@ const PATHS = {
     leave: ['M12 4v9', 'M7.5 6.3a7.5 7.5 0 1 0 9 0'],
     arrow: ['M5 12h13', 'M12.5 6.5 19 12l-6.5 5.5'],
     spark: ['M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.3 10.1 12.8 4.5 10.9 10.1 9z'],
-    badge: ['M12 3.5 14.4 8l5 .8-3.6 3.6.8 5-4.6-2.4L7.4 17.4l.8-5L4.6 8.8l5-.8z'],
+    /* Finished: a tick inside a ring, which is the one shape nobody has
+       to be taught. */
+    check: ['M12 21.2a9.2 9.2 0 1 0 0-18.4 9.2 9.2 0 0 0 0 18.4z', 'M7.9 12.2l2.7 2.7 5.5-5.6'],
+
+    /* Earned: a medal, ribbons and all. A five point star was standing in
+       for this and read as a rating rather than an award. */
+    badge: [
+        'M8.7 2.6 6.2 8.7',
+        'M15.3 2.6 17.8 8.7',
+        'M12 21.6a6.7 6.7 0 1 0 0-13.4 6.7 6.7 0 0 0 0 13.4z',
+        'M9.6 15l1.7 1.7 3.4-3.5',
+    ],
     shield: ['M12 3.5 19 6v5.5c0 4-3 7.3-7 9-4-1.7-7-5-7-9V6z'],
     pen: ['M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z'],
     clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7.5V12l3 1.8'],

@@ -118,7 +118,10 @@ ICON = {
     'logout': ['M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3', 'M15.5 15.5 19 12l-3.5-3.5', 'M19 12H9'],
     'arrow': ['M5 12h13', 'M12.5 6.5 19 12l-6.5 5.5'],
     'spark': ['M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.3 10.1 12.8 4.5 10.9 10.1 9z'],
-    'badge': ['M12 3.5 14.4 8l5 .8-3.6 3.6.8 5-4.6-2.4L7.4 17.4l.8-5L4.6 8.8l5-.8z'],
+    'check': ['M12 21.2a9.2 9.2 0 1 0 0-18.4 9.2 9.2 0 0 0 0 18.4z', 'M7.9 12.2l2.7 2.7 5.5-5.6'],
+    'badge': ['M8.7 2.6 6.2 8.7', 'M15.3 2.6 17.8 8.7',
+              'M12 21.6a6.7 6.7 0 1 0 0-13.4 6.7 6.7 0 0 0 0 13.4z',
+              'M9.6 15l1.7 1.7 3.4-3.5'],
     'shield': ['M12 3.5 19 6v5.5c0 4-3 7.3-7 9-4-1.7-7-5-7-9V6z'],
     'clock': ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7.5V12l3 1.8'],
 }
@@ -203,15 +206,21 @@ SCREENS['lock-wait'] = ('Locked, guessing slowed', doc('Locked', f'''
 # ------------------------------------------------------------------ learn
 
 LEVELS = [
-    (1, 'Understanding Trauma', 'What trauma is, what causes it, and why two people meet the same event differently.', 'Completed', True),
-    (2, 'Self Awareness', 'Recognising your own responses without judging them.', '7 completed', False),
-    (3, 'Regulation and Stabilisation', 'Practical ways to settle the body when it will not settle itself.', 'Not started', False),
-    (4, 'Relationships and Reconnection', 'Trust, boundaries, and finding your way back to other people.', 'Not started', False),
-    (5, 'Growth and Resilience', 'What is built afterwards, and how it holds.', 'Not started', False),
-    (6, 'Advanced Healing and Leadership', 'For those going on to hold the work for others.', 'Not started', False),
+    (1, 'Understanding Trauma', 'What trauma is, what causes it, and why two people meet the same event differently.', 'Completed', 'badge'),
+    (2, 'Self Awareness', 'Recognising your own responses without judging them.', '7 of 18 lessons completed', 'go'),
+    (3, 'Regulation and Stabilisation', 'Practical ways to settle the body when it will not settle itself.', 'Completed', 'done'),
+    (4, 'Relationships and Reconnection', 'Trust, boundaries, and finding your way back to other people.', 'Not started', 'go'),
+    (5, 'Growth and Resilience', 'What is built afterwards, and how it holds.', 'Not started', 'go'),
+    (6, 'Advanced Healing and Leadership', 'For those going on to hold the work for others.', 'Not started', 'go'),
 ]
 
-PCT = {1: 100, 2: 39, 3: 0, 4: 0, 5: 0, 6: 0}
+MARK = {
+    'badge': '<span class="level__badge">' + ico('badge') + '</span>',
+    'done': '<span class="level__done">' + ico('check') + '</span>',
+    'go': '<span class="level__go">' + ico('arrow') + '</span>',
+}
+
+PCT = {1: 100, 2: 39, 3: 100, 4: 0, 5: 0, 6: 0}
 
 rows = ''.join(f'''<li><button class="level">
 <span class="level__n">{n:02d}</span>
@@ -219,7 +228,7 @@ rows = ''.join(f'''<li><button class="level">
 <span class="level__note">{note}</span>
 <span class="level__track"><span class="level__fill" style="width:{PCT[n]}%"></span></span>
 <span class="level__state">{state}</span></span>
-{'<span class="level__badge">' + ico('badge') + '</span>' if badge else '<span class="level__go">' + ico('arrow') + '</span>'}
+{MARK[badge]}
 </button></li>''' for n, name, note, state, badge in LEVELS)
 
 SCREENS['learn'] = ('Learn', doc('Learn', f'''{bar()}<main>
@@ -402,7 +411,7 @@ SCREENS['profile'] = ('Profile', doc('Profile', f'''{bar()}<main>
 <ul class="badges">
 <li>{ico('badge')}<span>Understanding Trauma</span></li>
 <li class="is-locked">{ico('shield')}<span>Self Awareness</span></li>
-<li class="is-locked">{ico('shield')}<span>Regulation and Stabilisation</span></li>
+<li>{ico('check')}<span>Regulation and Stabilisation</span></li>
 </ul>
 <p class="quiet">What you have reached so far</p></section>
 

@@ -91,9 +91,16 @@ export async function levels(host) {
                                             total: row.total_lessons,
                                         }),
                             })),
+                        /*
+                         * Three states, three shapes. A finished level with
+                         * no badge showed the same arrow as one not started,
+                         * which is the one thing the row most needs to say.
+                         */
                         row.badge_earned
-                            ? h('span.level__badge', {}, icon('badge'))
-                            : h('span.level__go', {}, icon('arrow'))));
+                            ? h('span.level__badge', { title: t('learn.badgeEarned') }, icon('badge'))
+                            : complete
+                                ? h('span.level__done', { title: t('lesson.completed') }, icon('check'))
+                                : h('span.level__go', {}, icon('arrow'))));
             })),
 
             h('div.note', {},

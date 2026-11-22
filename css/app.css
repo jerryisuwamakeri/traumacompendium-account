@@ -622,6 +622,14 @@ select {
   border-radius: var(--r-pill); background: var(--primary-tint); color: var(--text-muted);
 }
 .level:hover .level__go { background: var(--amber2); color: var(--on-amber); }
+.level__done {
+  flex: none; align-self: center;
+  width: 34px; height: 34px; display: grid; place-items: center;
+  border-radius: var(--r-pill);
+  background: var(--success-tint); color: var(--success);
+}
+.level__done .icon { width: 21px; height: 21px; stroke-width: 1.9; }
+.level__badge .icon { width: 21px; height: 21px; }
 .level__badge {
   flex: none; align-self: center;
   width: 34px; height: 34px; display: grid; place-items: center;
