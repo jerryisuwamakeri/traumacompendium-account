@@ -30,7 +30,18 @@ export function h(spec, props, ...children) {
             if (typeof value === 'string') throw new Error('h() takes style as an object');
             for (const [prop, v] of Object.entries(value)) el.style.setProperty(prop, v);
         } else if (key in el && typeof el[key] !== 'object' && key !== 'list') {
-            el[key] = value;
+            /*
+             * A property that exists but has no setter throws here, and
+             * module code is strict, so one bad key took the whole screen
+             * down with it rather than one attribute. textarea.type was
+             * that key: readonly, returning "textarea", while field() was
+             * handing it "text". The journal would not open at all.
+             */
+            try {
+                el[key] = value;
+            } catch {
+                el.setAttribute(key, String(value));
+            }
         } else {
             el.setAttribute(key, value === true ? '' : String(value));
         }
@@ -90,10 +101,14 @@ export function problem(error, retry) {
 
 export function field(name, label, props = {}) {
     const id = `f-${name}`;
-    const input = h(props.multiline ? 'textarea' : 'input', {
+    const multiline = Boolean(props.multiline);
+
+    const input = h(multiline ? 'textarea' : 'input', {
         id,
         name,
-        type: props.type || 'text',
+        // A textarea has no settable type. Sending it one is what broke
+        // the journal.
+        type: multiline ? null : props.type || 'text',
         value: props.value || '',
         placeholder: props.placeholder || '',
         autocomplete: props.autocomplete || 'off',

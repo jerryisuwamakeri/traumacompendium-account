@@ -1,0 +1,181 @@
+/**
+ * h() and field(), against a DOM small enough to run in Node.
+ *
+ * Written because clicking New entry did nothing. field() was handing a
+ * textarea a type, textarea.type is readonly, module code is strict, so
+ * the assignment threw and took the whole screen with it. No checker
+ * caught it: the keys were right, the imports were right, the classes
+ * were right, and the file parsed.
+ *
+ *   node tools/test-ui.mjs
+ */
+
+// A constructor, because h() does `child instanceof Node`. Stub nodes
+// are made to inherit from it so that test is meaningful rather than
+// merely survivable.
+function Node() {}
+Node.TEXT_NODE = 3;
+Node.ELEMENT_NODE = 1;
+globalThis.Node = Node;
+
+const READONLY = {
+    textarea: ['type'],
+    input: [],
+    a: [],
+    div: [],
+};
+
+function makeElement(tag) {
+    const el = Object.assign(Object.create(Node.prototype), {
+        tagName: tag.toUpperCase(),
+        children: [],
+        attributes: {},
+        style: { setProperty(k, v) { this[k] = v; } },
+        dataset: {},
+        classList: {
+            _set: new Set(),
+            add(...n) { n.forEach((x) => this._set.add(x)); },
+            toggle(n, on) { if (on) this._set.add(n); else this._set.delete(n); },
+            contains(n) { return this._set.has(n); },
+        },
+        listeners: {},
+        appendChild(child) { this.children.push(child); return child; },
+        setAttribute(k, v) { this.attributes[k] = String(v); },
+        addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); },
+        focus() {},
+    });
+
+    // defineProperty, not the object literal: Object.assign copies the
+    // value a getter returns, not the accessor, so className would have
+    // become a dead string.
+    Object.defineProperty(el, 'className', {
+        get() { return [...el.classList._set].join(' '); },
+        set(v) { el.classList._set = new Set(String(v).split(' ').filter(Boolean)); },
+        configurable: true,
+    });
+
+    // The whole point: these exist, read as something, and refuse to be
+    // written. Exactly like HTMLTextAreaElement.prototype.type.
+    for (const prop of READONLY[tag] || []) {
+        Object.defineProperty(el, prop, { get: () => tag, configurable: true });
+    }
+
+    for (const prop of ['id', 'name', 'value', 'placeholder', 'autocomplete', 'required', 'rows', 'maxlength', 'href', 'src', 'hidden', 'disabled', 'textContent', 'title']) {
+        if (!(prop in el)) el[prop] = '';
+    }
+
+    return el;
+}
+
+globalThis.document = {
+    createElement: makeElement,
+    createTextNode: (text) => Object.assign(Object.create(Node.prototype), { nodeType: 3, nodeValue: String(text) }),
+    createElementNS: (_ns, tag) => makeElement(tag),
+    documentElement: { lang: 'en' },
+    getElementById: () => null,
+    querySelector: () => null,
+    body: makeElement('body'),
+    addEventListener() {},
+};
+
+globalThis.location = { hash: '#/journal/new', replace() {} };
+
+globalThis.window = {
+    location: globalThis.location,
+    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    isSecureContext: true,
+    crypto: globalThis.crypto,
+    addEventListener() {},
+    matchMedia: () => ({ matches: false, addEventListener() {} }),
+};
+
+
+
+const { h, field } = await import('../js/ui.js');
+
+let failures = 0;
+
+function check(name, pass, detail) {
+    console.log(`  ${pass ? 'ok  ' : 'FAIL'} ${name}${pass || !detail ? '' : ` -- ${detail}`}`);
+    if (!pass) failures += 1;
+}
+
+// The bug, exactly.
+let threw = null;
+let multi = null;
+try {
+    multi = field('content', 'Entry content', { multiline: true, rows: 14, required: true });
+} catch (e) {
+    threw = e;
+}
+
+check('a multiline field builds at all', threw === null, threw && threw.message);
+check('it really is a textarea', multi && multi.input.tagName === 'TEXTAREA', multi && multi.input.tagName);
+check('no type was forced onto it', multi && multi.attributes?.type === undefined);
+check('rows survived', multi && String(multi.input.rows) === '14', multi && String(multi.input.rows));
+
+// And the single-line case is untouched.
+const single = field('title', 'Title', { value: 'Tuesdays', maxlength: 150 });
+check('a single line field is an input', single.input.tagName === 'INPUT');
+check('it still gets its type', single.input.type === 'text' || single.input.attributes.type === 'text');
+check('its value survived', single.input.value === 'Tuesdays');
+
+// setError is what paints API validation onto a field.
+multi.setError('Say something');
+check('setError shows the message', multi.input.attributes['aria-invalid'] === 'true');
+multi.setError('');
+check('setError clears it', multi.input.attributes['aria-invalid'] === 'false');
+
+// h() must survive any readonly property, not just this one.
+const survived = (() => {
+    try {
+        const el = h('textarea', { type: 'text', rows: 3 });
+        return el.tagName === 'TEXTAREA';
+    } catch {
+        return false;
+    }
+})();
+check('h() survives a readonly property', survived);
+
+// The ordinary paths still work.
+const btn = h('button.btn.btn--amber', { type: 'button', text: 'Save' });
+check('classes applied', btn.classList.contains('btn') && btn.classList.contains('btn--amber'));
+check('text applied', btn.textContent === 'Save');
+
+let clicked = false;
+const clicker = h('button', { onclick: () => { clicked = true; } });
+clicker.listeners.click[0]();
+check('onclick is wired', clicked);
+
+/* ------------------------------------------------------------------ */
+/* The screen that was reported broken, rendered for real               */
+
+const { entry } = await import('../js/views/journal.js');
+
+const host = document.createElement('div');
+
+let renderError = null;
+try {
+    await entry(host, { id: 'new' });
+} catch (e) {
+    renderError = e;
+}
+
+function walk(node, out = []) {
+    out.push(node);
+    for (const child of node.children || []) walk(child, out);
+    return out;
+}
+
+const nodes = walk(host);
+const tags = nodes.map((n) => n.tagName);
+
+check('the new entry screen renders', renderError === null, renderError && renderError.message);
+check('it has a textarea to write in', tags.includes('TEXTAREA'));
+check('it has a title field', nodes.some((n) => n.tagName === 'INPUT' && n.name === 'title'));
+check('it has at least two buttons', tags.filter((x) => x === 'BUTTON').length >= 2);
+check('it has the canopy header', nodes.some((n) => n.classList && n.classList.contains('canopy')));
+
+console.log(failures === 0 ? '\nall good' : `\n${failures} FAILURES`);
+process.exit(failures === 0 ? 0 : 1);
