@@ -259,7 +259,7 @@ rows = ''.join(f'''<li><button class="level">
 SCREENS['learn'] = ('Learn', doc('Learn', f'''{bar()}<main>
 <div class="page">{canopy("Welcome back", "Take gentle steps today")}<div class="shell">
 {FOCUS}
-<div class="tiles">{tile('spark', '26', 'Completed')}{tile('badge', '1', 'Badges')}{tile('clock', '73', 'Up next')}</div>
+<div class="tiles">{tile('check', '26', 'Completed')}{tile('badge', '1', 'Badges')}{tile('clock', '73', 'Up next')}</div>
 {ring(26, "26 of 99 lessons completed", "No pace to keep up with")}
 <ul class="levels">{rows}</ul>
 <div class="note"><h3>No pace to keep up with</h3><p>One lesson a week is enough. Progress stays where you left it.</p></div>

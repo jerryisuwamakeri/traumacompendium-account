@@ -28,6 +28,9 @@ const OUTLINE = {
     logout: ['M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3', 'M15.5 15.5 19 12l-3.5-3.5', 'M19 12H9'],
     leave: ['M12 4v9', 'M7.5 6.3a7.5 7.5 0 1 0 9 0'],
     arrow: ['M5 12h13', 'M12.5 6.5 19 12l-6.5 5.5'],
+    /* The fallback, and only the fallback. icon() draws this when it is
+       handed a name that does not exist, so a typo shows as a shape
+       rather than an empty box on a live screen. */
     spark: ['M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.3 10.1 12.8 4.5 10.9 10.1 9z'],
     shield: ['M12 3.5 19 6v5.5c0 4-3 7.3-7 9-4-1.7-7-5-7-9V6z'],
     pen: ['M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z'],

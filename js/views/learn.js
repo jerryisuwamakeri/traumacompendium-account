@@ -50,7 +50,10 @@ export async function levels(host) {
             resume ? focusCard(resume) : null,
 
             h('div.tiles', {},
-                tile('spark', String(done), t('profile.completed')),
+                // The same mark the finished levels carry, because the
+                // tile is counting the same thing. A four point sparkle
+                // said nothing about completion.
+                tile('check', String(done), t('profile.completed')),
                 tile('badge', String(badges), t('profile.badges')),
                 tile('clock', `${Math.max(0, total - done)}`, t('learn.upNext'))),
 
