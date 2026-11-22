@@ -100,6 +100,26 @@ Lesson audio plays where it exists. The files are on public object storage,
 so the audio element reaches them directly; it is the one thing here that
 needs no token.
 
+## Seeing it without a server
+
+```
+python tools/make-preview.py
+```
+
+Writes every screen as flat HTML to
+`Downloads/traumacompendium-preview/account/`. Open `index.html` and all
+thirteen are there side by side, against the real stylesheet. Static, with
+representative content: it shows what the CSS does, not what the app does.
+
+To use the real thing locally you need a server, because ES modules will
+not load over `file://`:
+
+```
+php -S 127.0.0.1:8080
+```
+
+Then open `http://127.0.0.1:8080` and sign in against the live API.
+
 ## Checks
 
 Run these after touching anything. All three must pass.

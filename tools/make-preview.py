@@ -1,0 +1,403 @@
+"""Renders every screen as flat HTML, so the UI can be looked at.
+
+The app itself is JavaScript against a live API, which means seeing it
+normally takes a server and an account. This writes the same markup the
+views produce, with representative content, against the real stylesheet.
+What you see here is what the CSS does.
+
+    python tools/make-preview.py
+"""
+
+import io
+import os
+import shutil
+
+OUT = r'C:\Users\USER\Downloads\traumacompendium-preview\account'
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+MARK = '''<svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+<circle cx="16" cy="16" r="16" fill="currentColor"/>
+<g transform="translate(7.68 6.69) scale(.69333)" fill="var(--canvas)">
+<path d="M12 13.4C9.6 13.4 7 11.6 6.4 8.2c-.1-.6.4-1.1 1-1 3.4.6 5.2 3.2 5.2 5.6v.6z"/>
+<path d="M12 13.4c2.4 0 5-1.8 5.6-5.2.1-.6-.4-1.1-1-1-3.4.6-5.2 3.2-5.2 5.6v.6z"/>
+<path d="M12 12.6v6.2" stroke="var(--canvas)" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+</g></svg>'''
+
+
+def bar():
+    return f'''<header class="bar"><div class="bar__in">
+<a class="brand" href="#">{MARK}<span class="brand__name">TraumaCompendium</span></a>
+<nav class="bar__nav"><a href="#" aria-current="page">Learn</a><a href="#">Journal</a><a href="#">Track</a><a href="#">Profile</a></nav>
+<button class="leave"><span>Leave</span><span class="leave__key">Esc &times;2</span></button>
+</div></header>'''
+
+
+def tabs(active='Learn'):
+    cells = ''.join(
+        f'<a class="tab" href="#"{" aria-current=\"page\"" if n == active else ""}>{n}</a>'
+        for n in ['Learn', 'Journal', 'Track', 'Profile'])
+    return f'<nav class="tabs">{cells}</nav>'
+
+
+def field(label, value='', hint='', kind='text', placeholder=''):
+    h = f'<p class="field__hint">{hint}</p>' if hint else ''
+    return (f'<div class="field"><label>{label}</label>'
+            f'<input type="{kind}" value="{value}" placeholder="{placeholder}">{h}</div>')
+
+
+def doc(title, body, chrome=True):
+    return f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="../css/app.css">
+</head><body>{body}</body></html>'''
+
+
+SCREENS = {}
+
+# ------------------------------------------------------------------ gate
+
+SCREENS['sign-in'] = ('Sign in', doc('Sign in', f'''
+<div class="gate"><div class="gate__card">
+<h1>Welcome back</h1>
+<p class="gate__lede">A private, unhurried place to understand what happened and to steady yourself.</p>
+<form>
+{field('Email or phone', 'grace@example.org', kind='text')}
+{field('Password', '\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022', kind='password')}
+<label class="check"><input type="checkbox"><span><strong>Stay signed in</strong><small>The choice stays on this device and is never sent to us.</small></span></label>
+<button class="btn btn--amber btn--full">Sign in</button>
+</form>
+<div class="gate__foot"><button class="linkish">Forgot your password?</button><button class="linkish">Create account</button></div>
+<div class="gate__lang"><select><option>English</option><option>Naij\u00e1</option><option>Hausa</option><option>Yor\u00f9b\u00e1</option><option>Igbo</option><option>Kiswahili</option><option>Fran\u00e7ais</option><option>\u0627\u0644\u0639\u0631\u0628\u064a\u0629</option></select></div>
+</div></div>''', False))
+
+SCREENS['lock'] = ('The PIN lock', doc('Locked', f'''
+<div class="gate"><div class="gate__card">
+<h1>Welcome back</h1>
+<p class="gate__lede">The app asks for your PIN when you come back</p>
+<form>
+{field('Enter your PIN', '\u2022\u2022\u2022\u2022\u2022\u2022', kind='password')}
+<button class="btn btn--amber btn--full">Enter your PIN</button>
+</form>
+<div class="gate__foot"><button class="linkish">Sign out</button></div>
+</div></div>''', False))
+
+SCREENS['lock-wait'] = ('Locked, guessing slowed', doc('Locked', f'''
+<div class="gate"><div class="gate__card">
+<h1>Welcome back</h1>
+<p class="gate__lede">The app asks for your PIN when you come back</p>
+<form>
+<div class="field"><label>Enter your PIN</label><input type="password" value="" aria-invalid="true">
+<p class="field__error">That did not match.</p></div>
+<p class="field__error">Too many tries The pad will accept a PIN again in 30s.</p>
+<button class="btn btn--amber btn--full" disabled>Enter your PIN</button>
+</form>
+<div class="gate__foot"><button class="linkish">Sign out</button></div>
+</div></div>''', False))
+
+# ------------------------------------------------------------------ learn
+
+LEVELS = [
+    (1, 'Understanding Trauma', 'What trauma is, what causes it, and why two people meet the same event differently.', 'Completed', True),
+    (2, 'Self Awareness', 'Recognising your own responses without judging them.', '7 completed', False),
+    (3, 'Regulation and Stabilisation', 'Practical ways to settle the body when it will not settle itself.', 'Not started', False),
+    (4, 'Relationships and Reconnection', 'Trust, boundaries, and finding your way back to other people.', 'Not started', False),
+    (5, 'Growth and Resilience', 'What is built afterwards, and how it holds.', 'Not started', False),
+    (6, 'Advanced Healing and Leadership', 'For those going on to hold the work for others.', 'Not started', False),
+]
+
+rows = ''.join(f'''<li><button class="level">
+<span class="level__n">{n:02d}</span>
+<span class="level__body"><span class="level__name">{name}</span>
+<span class="level__note">{note}</span><span class="level__state">{state}</span></span>
+{'<span class="level__badge">Badge earned</span>' if badge else ''}
+</button></li>''' for n, name, note, state, badge in LEVELS)
+
+SCREENS['learn'] = ('Learn', doc('Learn', f'''{bar()}<main>
+<div class="page"><div class="shell">
+<header class="page__head"><h1>Welcome back</h1><p class="lede">Take gentle steps today</p></header>
+<div class="meter"><div class="meter__bar"><span style="width:26%"></span></div>
+<p class="meter__label">26 of 99 lessons completed</p></div>
+<ul class="levels">{rows}</ul>
+<div class="note"><h3>No pace to keep up with</h3><p>One lesson a week is enough. Progress stays where you left it.</p></div>
+</div></div></main>{tabs('Learn')}'''))
+
+LESSONS = [
+    ('What happened is not who you are', 'Separating the event from the self'),
+    ('How the body remembers', 'Why a smell can undo an afternoon'),
+    ('Two people, one event', 'Why responses differ, and why that is not weakness'),
+    ('Naming without reliving', 'Language that does not drag you back'),
+]
+
+lrows = ''.join(f'''<li><button class="lesson-row"><span class="lesson-row__n">{i}</span>
+<span class="lesson-row__body"><span class="lesson-row__title">{t}</span>
+<span class="lesson-row__sub">{s}</span></span>{'<span class="chip">EN</span>' if i == 3 else ''}</button></li>'''
+                 for i, (t, s) in enumerate(LESSONS, 1))
+
+SCREENS['level'] = ('One level', doc('Level', f'''{bar()}<main>
+<div class="page"><div class="shell">
+<button class="back">Back</button>
+<header class="page__head"><h1>Understanding Trauma</h1><p class="lede">7 of 18 lessons completed</p></header>
+<ol class="lessons">{lrows}</ol>
+</div></div></main>{tabs('Learn')}'''))
+
+SCREENS['lesson'] = ('The reader', doc('Lesson', f'''{bar()}<main>
+<div class="page"><div class="shell">
+<div class="reader__bar"><button class="back">Back</button><button class="btn btn--quiet btn--small">A</button></div>
+<article class="reader">
+<header><p class="kicker">Lesson 3</p><h1>How the body remembers</h1>
+<p class="lede">Why a smell can undo an afternoon</p></header>
+<div class="listen"><p class="listen__label"><strong>Listen to this lesson</strong></p>
+<audio controls preload="none"></audio></div>
+<div class="reader__body">
+<p>The body keeps its own record. Long after an event has been explained, understood and even forgiven, the shoulders still rise at a particular sound.</p>
+<h2>Why this happens</h2>
+<p>The part of the brain that stores danger does not store dates. It stores patterns, and it is faster than thought by design, because the thing it was built for did not leave time for thought.</p>
+<ul><li>A sound, a smell, a time of day</li><li>A tone of voice that belonged to somebody else</li><li>A room that is the wrong shape</li></ul>
+<blockquote>Noticing the pattern is not the same as reliving it. You can name a thing from a distance.</blockquote>
+<p>This is why steadying the body comes before understanding the story. A settled body can afford to remember.</p>
+</div>
+<div class="note"><h3>Lesson</h3><p>Your body is not betraying you. It is doing the job it was given, with information that is out of date.</p></div>
+<section class="scripture"><h2>Scripture</h2>
+<blockquote><p>He heals the brokenhearted and binds up their wounds.</p><cite>Psalm 147:3</cite></blockquote></section>
+<p class="quiet">There is no timer here. If anything feels like too much, close it and come back.</p>
+<div class="actions"><button class="btn btn--amber">Mark understood</button><button class="btn btn--quiet">Take the quiz</button></div>
+</article></div></div></main>{tabs('Learn')}'''))
+
+OPTIONS = [
+    ('Because the brain stores danger as patterns, not as dates', True),
+    ('Because the memory was never properly formed', False),
+    ('Because the body is trying to warn other people', False),
+]
+
+opts = ''.join(f'<label class="option"><input type="radio" name="q1"{" checked" if c else ""}><span>{txt}</span></label>'
+               for txt, c in OPTIONS)
+
+SCREENS['quiz'] = ('The questions', doc('Quiz', f'''{bar()}<main>
+<div class="page"><div class="shell">
+<button class="back">Back to the lesson</button>
+<header class="page__head"><h1>Lesson questions</h1><p class="lede">Take your time. There are no penalties and no one else sees this.</p></header>
+<form class="quiz">
+<fieldset class="question"><legend><span class="kicker">Question 1 of 3</span>
+<span>Why can a smell bring back a feeling so quickly?</span></legend>{opts}</fieldset>
+<fieldset class="question"><legend><span class="kicker">Question 2 of 3</span>
+<span>What comes first, steadying the body or understanding the story?</span></legend>
+<label class="option"><input type="radio" name="q2"><span>Understanding the story</span></label>
+<label class="option"><input type="radio" name="q2"><span>Steadying the body</span></label></fieldset>
+<p class="quiet">Your score is never shown to anyone else and nothing depends on it.</p>
+<div class="actions"><button class="btn btn--amber">Submit answers</button></div>
+</form></div></div></main>{tabs('Learn')}'''))
+
+SCREENS['quiz-result'] = ('After the questions', doc('Result', f'''{bar()}<main>
+<div class="page"><div class="shell">
+<header class="page__head"><h1>Questions complete</h1><p class="lede">3 of 3 answers matched</p></header>
+<div class="score"><strong>100%</strong></div>
+<p>This has settled in well. Carry what is useful and leave the rest.</p>
+<p class="quiet">Your score is never shown to anyone else and nothing depends on it.</p>
+<div class="actions"><button class="btn btn--amber">Back to the lesson</button><button class="btn btn--quiet">Try the questions again</button></div>
+</div></div></main>{tabs('Learn')}'''))
+
+# ------------------------------------------------------------------ journal
+
+ENTRIES = [
+    ('12 November 2026', 'The thing about Tuesdays', 'I noticed today that Tuesdays are harder and I do not know why yet. Writing it down so I can see whether it is a pattern or just this week.'),
+    ('9 November 2026', 'Reflection \u2014 9 November', 'Slept properly for the first time in a while. Nothing else to report, which feels like something to report.'),
+    ('4 November 2026', 'For whoever reads this later', 'Probably only me. That is fine. I wanted somewhere the words could go that was not a person.'),
+]
+
+erows = ''.join(f'''<li><button class="entry"><span class="entry__date">{d}</span>
+<span class="entry__title">{t}</span><span class="entry__peek">{p}</span></button></li>'''
+                for d, t, p in ENTRIES)
+
+SCREENS['journal'] = ('Journal', doc('Journal', f'''{bar()}<main>
+<div class="page"><div class="shell">
+<header class="page__head"><h1>My journal</h1><p class="lede">A private space for your thoughts</p></header>
+<div class="toolbar"><input class="search" type="search" placeholder="Search your entries"><button class="btn btn--amber">New entry</button></div>
+<ul class="entries">{erows}</ul>
+</div></div></main>{tabs('Journal')}'''))
+
+SCREENS['journal-write'] = ('Writing', doc('New entry', f'''{bar()}<main>
+<div class="page"><div class="shell">
+<button class="back">Back</button>
+<header class="page__head"><h1>New entry</h1><p class="lede">Take all the time you need. There are no word counts here.</p></header>
+<form>
+{field('Title your reflection (optional)', 'The thing about Tuesdays')}
+<div class="field"><label>Entry content</label>
+<textarea rows="12">I noticed today that Tuesdays are harder and I do not know why yet. Writing it down so I can see whether it is a pattern or just this week.</textarea></div>
+<p class="quiet">This entry is visible only to you. You can edit or delete it at any time.</p>
+<div class="actions"><button class="btn btn--amber">Save</button><button class="btn btn--quiet">Cancel</button><button class="btn btn--danger">Delete</button></div>
+</form></div></div></main>{tabs('Journal')}'''))
+
+# ------------------------------------------------------------------ mood
+
+SCALE = [(1, 'Tender', 'Heavy'), (2, 'Low', 'Hazy'), (3, 'Neutral', 'Still'), (4, 'Steady', 'Settled'), (5, 'Bright', 'Warm')]
+picks = ''.join(f'''<button class="scale__pick{' is-on' if n == 4 else ''}">
+<span class="scale__n">{n}</span><span class="scale__label">{l}</span><span class="scale__caption">{c}</span></button>'''
+                for n, l, c in SCALE)
+
+TAGS = ['Calm', 'Grounded', 'Reflective', 'Hopeful', 'Connected', 'Tired', 'Tense', 'Anxious', 'Overwhelmed', 'Numb', 'Restless', 'Irritable']
+tagbtns = ''.join(f'<button class="tag{" is-on" if t in ("Grounded", "Tired") else ""}">{t}</button>' for t in TAGS)
+
+FREQ = [('Tired', 9), ('Grounded', 7), ('Anxious', 5), ('Calm', 4), ('Reflective', 2)]
+bars = ''.join(f'''<li><span class="bars__label">{t}</span>
+<span class="bars__track"><span style="width:{round(c / 9 * 100)}%"></span></span>
+<span class="bars__n">{c}</span></li>''' for t, c in FREQ)
+
+CHECKS = [
+    ('12 November 2026, 21:14', 'Steady (4/5)', 'Grounded \u00b7 Tired', 'Long day but it held together.'),
+    ('11 November 2026, 08:02', 'Low (2/5)', 'Anxious', ''),
+    ('10 November 2026, 22:40', 'Neutral (3/5)', 'Reflective \u00b7 Calm', 'Nothing much. That is alright.'),
+]
+checks = ''.join(f'''<li><div><span class="checkins__when">{w}</span>
+<span class="checkins__score">{s}</span><span class="checkins__tags">{t}</span>
+{f'<p class="checkins__note">{n}</p>' if n else ''}</div><button class="icon-btn">\u00d7</button></li>'''
+                 for w, s, t, n in CHECKS)
+
+SCREENS['track'] = ('Track', doc('Track', f'''{bar()}<main>
+<div class="page"><div class="shell">
+<header class="page__head"><h1>Gentle check in</h1><p class="lede">There are no negative emotions here, only information.</p></header>
+<form><h2>How are you right now?</h2>
+<p class="quiet">There are no wrong answers. Every state is information.</p>
+<div class="scale">{picks}</div>
+<h2>What is present?</h2><div class="tags">{tagbtns}</div>
+<h2>A note, if you want one</h2>
+<textarea class="note-input" rows="4" placeholder="What is your body noticing? Leave this empty if you would rather."></textarea>
+<div class="actions"><button class="btn btn--amber">Log this check in</button></div></form>
+<hr class="rule"><h2>Your last 30 days</h2>
+<div class="stats"><div class="stat"><span class="stat__n">3.4</span><span class="stat__label">Average out of 5</span></div>
+<div class="stat"><span class="stat__n">18</span><span class="stat__label">this month</span></div></div>
+<section><h2>Words you reached for</h2><ul class="bars">{bars}</ul></section>
+<section><h2>Recent notes</h2><ul class="checkins">{checks}</ul></section>
+</div></div></main>{tabs('Track')}'''))
+
+# ------------------------------------------------------------------ profile
+
+SCREENS['profile'] = ('Profile', doc('Profile', f'''{bar()}<main>
+<div class="page"><div class="shell">
+<header class="page__head"><h1>Grace Adeyemi</h1><p class="lede">grace@example.org</p></header>
+
+<section class="card"><div class="avatar-row">
+<div class="avatar"><span class="avatar__initial">G</span></div>
+<div><button class="btn btn--quiet btn--small">Edit</button></div></div></section>
+
+<div class="stats"><div class="stat"><span class="stat__n">26/99</span><span class="stat__label">Lessons completed</span></div>
+<div class="stat"><span class="stat__n">1</span><span class="stat__label">Badges</span></div></div>
+
+<section class="card"><h2>Identity</h2>
+<form>{field('Preferred name', 'Grace Adeyemi')}<div class="actions"><button class="btn btn--amber">Save changes</button></div></form>
+<dl class="detail"><dt>Email address</dt><dd>grace@example.org</dd><dt>Phone number</dt><dd>+234 801 234 5678</dd></dl>
+<p class="quiet">Changing your email or phone affects how you sign in.</p></section>
+
+<section class="card"><h2>PIN and unlocking</h2>
+<p>A PIN is set. The key to your session is sealed under it and nothing readable is left on this computer.</p>
+<p class="quiet">The PIN never leaves the device and is never sent to us.</p>
+<div class="actions"><button class="btn btn--quiet">Lock now</button><button class="btn btn--danger">Remove the PIN</button></div></section>
+
+<section class="card"><h2>Language</h2>
+<select><option>English</option><option>Naij\u00e1</option><option>Hausa</option><option>Yor\u00f9b\u00e1</option><option>Igbo</option><option>Kiswahili</option><option>Fran\u00e7ais</option><option>\u0627\u0644\u0639\u0631\u0628\u064a\u0629</option></select>
+<p class="quiet">The choice stays on this device and is sent with every lesson request.</p></section>
+
+<section class="card"><h2>Certificates</h2>
+<ul class="plain"><li><span>Understanding Trauma</span><code class="serial">TC-4H8F-ECFE-JEWN</code></li></ul>
+<p class="quiet">Anyone can check a serial at traumacompendium.org/verify</p></section>
+
+<section class="card"><h2>Your copy</h2>
+<p>Every entry in one file, oldest first. It is yours to keep.</p>
+<div class="actions"><button class="btn btn--quiet">Export my journal (JSON)</button><button class="btn btn--quiet">Export my journal (CSV)</button></div>
+<hr class="rule">
+<h3>Delete account</h3>
+<p>There is no holding period. Nothing is moved to a recycle bin.</p>
+<button class="btn btn--danger">Delete my account now</button></section>
+
+<section class="card"><button class="btn btn--quiet btn--full">Sign out</button></section>
+<p class="quiet centred">TraumaCompendium \u2014 Trauma informed and neurodivergent affirming</p>
+</div></div></main>{tabs('Profile')}'''))
+
+# ------------------------------------------------------------------ states
+
+SCREENS['states'] = ('Loading, empty, offline', doc('States', f'''{bar()}<main>
+<div class="page"><div class="shell">
+<header class="page__head"><h1>States</h1><p class="lede">What the screens do while they wait, and when they cannot.</p></header>
+<div class="loading"><span class="loading__dot"></span><span class="loading__dot"></span><span class="loading__dot"></span><span class="loading__label">Opening your lesson</span></div>
+<hr class="rule">
+<div class="empty"><h3>Your journal is waiting</h3><p>When you are ready, write a line or a page.</p></div>
+<hr class="rule">
+<div class="problem"><h3>No connection</h3><p>No connection. Check your network and try again.</p>
+<button class="btn btn--quiet">Try again</button></div>
+<hr class="rule">
+<div class="toast">Logged. Thank you for noticing \u2014 that itself is the work.</div>
+</div></div></main>{tabs()}'''))
+
+
+def build():
+    shutil.rmtree(OUT, ignore_errors=True)
+    os.makedirs(os.path.join(OUT, 'screens'), exist_ok=True)
+    os.makedirs(os.path.join(OUT, 'css'), exist_ok=True)
+
+    shutil.copy(os.path.join(HERE, 'css', 'app.css'), os.path.join(OUT, 'css', 'app.css'))
+
+    frames = []
+
+    for slug, (title, html) in SCREENS.items():
+        path = os.path.join(OUT, 'screens', slug + '.html')
+        io.open(path, 'w', encoding='utf-8', newline='\n').write(html)
+
+        frames.append(f'''<figure class="shot">
+<figcaption><strong>{title}</strong><a href="screens/{slug}.html" target="_blank">open on its own</a></figcaption>
+<iframe src="screens/{slug}.html" title="{title}" loading="lazy"></iframe>
+</figure>''')
+
+    index = f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>account.traumacompendium.org \u2014 every screen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+:root {{ color-scheme: light dark; --ink:#15171a; --muted:#6b7076; --line:rgba(21,23,26,.12); --bg:#f6f3ec; --card:#fff; }}
+@media (prefers-color-scheme: dark) {{ :root {{ --ink:#f3ede7; --muted:#c0ab9c; --line:rgba(255,245,235,.14); --bg:#15100b; --card:#1c1510; }} }}
+* {{ box-sizing: border-box; }}
+body {{ margin:0; background:var(--bg); color:var(--ink);
+  font:400 16px/1.6 'Atkinson Hyperlegible', Georgia, serif; padding:clamp(20px,4vw,48px); }}
+h1 {{ font:800 clamp(1.8rem,4vw,2.6rem)/1.1 'Plus Jakarta Sans',system-ui,sans-serif; letter-spacing:-.03em; margin:0 0 10px; }}
+.intro {{ max-width:70ch; color:var(--muted); margin-bottom:40px; }}
+.intro code {{ font-size:14px; }}
+.grid {{ display:grid; gap:clamp(20px,3vw,36px); grid-template-columns:repeat(auto-fill,minmax(390px,1fr)); }}
+.shot {{ margin:0; background:var(--card); border:1px solid var(--line); }}
+figcaption {{ display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+  padding:12px 14px; border-bottom:1px solid var(--line);
+  font:600 14px/1.3 'Plus Jakarta Sans',system-ui,sans-serif; }}
+figcaption a {{ font-size:12.5px; color:var(--muted); }}
+iframe {{ display:block; width:100%; height:760px; border:0; background:#fff8e1; }}
+@media (prefers-color-scheme: dark) {{ iframe {{ background:#1f160f; }} }}
+</style></head><body>
+
+<h1>account.traumacompendium.org</h1>
+<div class="intro">
+<p>Every screen, rendered with the real stylesheet. These are static: nothing
+is wired up, and the content is representative rather than real.</p>
+<p><strong>Switch your system to dark mode and reload</strong> to see the Ember
+palette. The app follows the machine, and declares <code>color-scheme</code> so
+the browser does not repaint it.</p>
+<p>Each frame is 390px wide, a small phone. Drag the window narrower or wider
+to watch them reflow; the bar swaps its links for the bottom tabs at 720px.</p>
+</div>
+
+<div class="grid">
+{''.join(frames)}
+</div>
+
+</body></html>'''
+
+    io.open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8', newline='\n').write(index)
+
+    print('%d screens' % len(SCREENS))
+    for slug in SCREENS:
+        print('  ' + slug)
+    print('\nopen %s' % os.path.join(OUT, 'index.html'))
+
+
+build()
