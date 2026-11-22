@@ -621,5 +621,8 @@
   "web.removePinBody": "Le verrou est retiré et cet ordinateur vous garde connecté sans rien demander.",
   "web.pinSet": "Code défini. Cet ordinateur le demandera à votre retour.",
   "web.pinSlows": "le pavé attend plus longtemps après chaque erreur.",
-  "web.lockNeedsHttps": "Un code exige une connexion sécurisée. Ouvrez cette page en https."
+  "web.lockNeedsHttps": "Un code exige une connexion sécurisée. Ouvrez cette page en https.",
+  "web.notFoundTitle": "Cette page n’est pas ici",
+  "web.notFoundBody": "Soit elle a été déplacée, soit l’adresse contient une faute. Rien n’a été supprimé.",
+  "web.notFoundHint": "Vos leçons, votre journal et vos bilans sont là où vous les avez laissés."
 }

@@ -621,5 +621,8 @@
   "web.removePinBody": "The lock comes off and this computer keeps you signed in without asking for anything.",
   "web.pinSet": "PIN set. This computer will ask for it when you come back.",
   "web.pinSlows": "the pad waits longer after each wrong try.",
-  "web.lockNeedsHttps": "A PIN needs a secure connection. Open this page over https."
+  "web.lockNeedsHttps": "A PIN needs a secure connection. Open this page over https.",
+  "web.notFoundTitle": "That page is not here",
+  "web.notFoundBody": "Either it moved, or the address has a typo in it. Nothing has been deleted.",
+  "web.notFoundHint": "Your lessons, your journal and your check-ins are where you left them."
 }

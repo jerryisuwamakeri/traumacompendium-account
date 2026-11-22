@@ -46,6 +46,7 @@ const PRECACHE = [
     'js/views/auth.js',
     'js/views/lock.js',
     'js/views/learn.js',
+    'js/views/notfound.js',
     'js/views/journal.js',
     'js/views/mood.js',
     'js/views/profile.js',

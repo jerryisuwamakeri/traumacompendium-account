@@ -621,5 +621,8 @@
   "web.removePinBody": "Ìtìpa náà yóò kúrò, kọ̀ǹpútà yìí yóò sì jẹ́ kí o wà nínú ìwọlé láìbéèrè ohunkóhun.",
   "web.pinSet": "A ti ṣètò PIN. Kọ̀ǹpútà yìí yóò béèrè rẹ̀ nígbà tí o bá padà.",
   "web.pinSlows": "pátákó náà yóò dúró pẹ́ sí i lẹ́yìn àṣìṣe kọ̀ọ̀kan.",
-  "web.lockNeedsHttps": "PIN nílò ìsopọ̀ tí ó ní ààbò. Ṣí ojú-ìwé yìí nípasẹ̀ https."
+  "web.lockNeedsHttps": "PIN nílò ìsopọ̀ tí ó ní ààbò. Ṣí ojú-ìwé yìí nípasẹ̀ https.",
+  "web.notFoundTitle": "Ojú-ìwé yẹn kò sí níbí",
+  "web.notFoundBody": "Bóyá ó ti ṣí kúrò, tàbí àṣìṣe wà nínú àdírẹ́sì náà. A kò pa ohunkóhun rẹ́.",
+  "web.notFoundHint": "Àwọn ẹ̀kọ́ rẹ, ìwé àkọsílẹ̀ rẹ àti àwọn àyẹ̀wò rẹ wà níbi tí o fi wọ́n sí."
 }

@@ -621,5 +621,8 @@
   "web.removePinBody": "Za a cire kullin kuma wannan kwamfuta za ta ci gaba da shigar da kai ba tare da tambayar komai ba.",
   "web.pinSet": "An saita PIN. Wannan kwamfuta za ta tambaye shi lokacin da ka dawo.",
   "web.pinSlows": "allon zai jira tsawon lokaci bayan kowane kuskure.",
-  "web.lockNeedsHttps": "PIN yana buƙatar haɗin tsaro. Buɗe wannan shafin ta https."
+  "web.lockNeedsHttps": "PIN yana buƙatar haɗin tsaro. Buɗe wannan shafin ta https.",
+  "web.notFoundTitle": "Wannan shafin ba ya nan",
+  "web.notFoundBody": "Ko dai an matsar da shi, ko adireshin yana da kuskure. Ba a goge komai ba.",
+  "web.notFoundHint": "Darussanka, littafin tarihinka da bayananka suna inda ka bar su."
 }

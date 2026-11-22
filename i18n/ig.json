@@ -621,5 +621,8 @@
   "web.removePinBody": "A ga-ewepụ mkpọchi ahụ, kọmpụta a ga-edobekwa gị nʼime nʼajụghị gị ihe ọ bụla.",
   "web.pinSet": "Edobela PIN. Kọmpụta a ga-ajụ gị ya mgbe ị lọghachiri.",
   "web.pinSlows": "ngwa ahụ na-echere ogologo oge mgbe ọ bụla ị mehiere.",
-  "web.lockNeedsHttps": "PIN chọrọ njikọ nchekwa. Mepee ibe a site na https."
+  "web.lockNeedsHttps": "PIN chọrọ njikọ nchekwa. Mepee ibe a site na https.",
+  "web.notFoundTitle": "Ibe ahụ adịghị ebe a",
+  "web.notFoundBody": "Ma ọ bụ na ọ kwagara, ma ọ bụ na adreesị ahụ nwere ndehie. O nweghị ihe e hichapụrụ.",
+  "web.notFoundHint": "Ihe ọmụmụ gị, akwụkwọ ndetu gị na nleba anya gị nọ ebe ị hapụrụ ha."
 }

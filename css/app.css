@@ -1076,6 +1076,15 @@ label.btn { cursor: pointer; }
 
 @keyframes pulse { 0%, 100% { opacity: 0.25; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1); } }
 
+.broken { margin: -14px 0 22px; }
+.broken code {
+  display: inline-block;
+  padding: 7px 13px; border-radius: var(--r-pill);
+  background: var(--surface-sunken); color: var(--text-muted);
+  font: 600 13px/1 ui-monospace, Menlo, Consolas, monospace;
+  word-break: break-all;
+}
+
 .empty, .problem {
   padding: 32px 24px; border-radius: var(--r-xl);
   background: var(--surface); box-shadow: var(--lift-resting);

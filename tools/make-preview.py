@@ -470,6 +470,15 @@ SCREENS['profile'] = ('Profile', doc('Profile', f'''{bar()}<main>
 
 # ------------------------------------------------------------------ states
 
+SCREENS['not-found'] = ('Nothing here', doc('Not found', f"""{bar()}<main>
+<div class="page">{canopy('That page is not here', 'Either it moved, or the address has a typo in it. Nothing has been deleted.')}
+<div class="shell">
+<p class="quiet broken"><code>/journal/does-not-exist</code></p>
+<div class="actions"><button class="btn btn--amber">{ico('arrow')}<span>Go home</span></button>
+<button class="btn btn--quiet">Journal</button></div>
+<p class="quiet">Your lessons, your journal and your check-ins are where you left them.</p>
+</div></div></main>{tabs()}"""))
+
 SCREENS['states'] = ('Loading, empty, offline', doc('States', f'''{bar()}<main>
 <div class="page">{canopy("States", "What the screens do while they wait, and when they cannot.")}<div class="shell">
 <div class="loading"><span class="loading__dot"></span><span class="loading__dot"></span><span class="loading__dot"></span><span class="loading__label">Opening your lesson</span></div>

@@ -338,5 +338,25 @@ check('every name builds something', ICON_NAMES.every((n) => icon(n).children.le
 // An unknown name must not render an empty box into a live screen.
 check('an unknown name still draws', icon('no-such-icon').children.length > 0);
 
+/* ------------------------------------------------------------------ */
+/* Nothing here                                                         */
+
+const { notFound } = await import('../js/views/notfound.js');
+
+const missing = document.createElement('div');
+notFound(missing, { pathname: '/journal/does-not-exist' });
+
+const mparts = walk(missing);
+const mtext = mparts.map((n) => n.textContent).filter(Boolean).join(' | ');
+
+check('the 404 screen renders', mparts.length > 1);
+check('it says what happened', mtext.includes('not here') || mtext.includes('notFound'));
+check('it shows the address that failed', mtext.includes('/journal/does-not-exist'));
+check('it offers a way home', mtext.toLowerCase().includes('home'));
+check('home is the primary button', mparts.some((n) => n.classList && n.classList.contains('btn--amber')));
+
+// Signed out, it must not offer the journal.
+check('no journal link when signed out', !mtext.includes('Journal'));
+
 console.log(failures === 0 ? '\nall good' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

@@ -621,5 +621,8 @@
   "web.removePinBody": "Di lock go comot, and dis computer go keep you sign in without asking you anything.",
   "web.pinSet": "PIN don set. Dis computer go ask for am when you come back.",
   "web.pinSlows": "di pad go wait longer after every wrong try.",
-  "web.lockNeedsHttps": "PIN need secure connection. Open dis page with https."
+  "web.lockNeedsHttps": "PIN need secure connection. Open dis page with https.",
+  "web.notFoundTitle": "Dis page no dey here",
+  "web.notFoundBody": "E fit be say e don shift, or di address get small mistake. Nothing don delete.",
+  "web.notFoundHint": "Your lessons, your journal and your check-ins still dey where you leave dem."
 }

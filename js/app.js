@@ -16,6 +16,7 @@ import * as journal from './views/journal.js';
 import * as mood from './views/mood.js';
 import * as account from './views/profile.js';
 import * as lockView from './views/lock.js';
+import { notFound as notFoundView } from './views/notfound.js';
 import * as vault from './lock.js';
 
 const main = document.getElementById('main');
@@ -219,8 +220,19 @@ route('/journal/:id', guard(journal.entry));
 route('/track', guard(mood.track));
 route('/profile', guard(account.profile));
 
-setNotFound(() => {
-    go(session.signedIn() ? '/learn' : '/', { replace: true });
+setNotFound(({ pathname }) => {
+    // A shut vault still comes first: there is a session, and the lock
+    // screen is the honest answer before anything else.
+    if (session.needsUnlock()) {
+        bar.hidden = true;
+        tabs.hidden = true;
+        lockView.locked(main, { onOpen: () => void resolveAgain() });
+        return;
+    }
+
+    drawChrome();
+    notFoundView(main, { pathname });
+    main.focus({ preventScroll: true });
 });
 
 /* ------------------------------------------------------------------ */
