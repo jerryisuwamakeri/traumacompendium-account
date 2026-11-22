@@ -278,7 +278,18 @@ SCREENS['lesson'] = ('The reader', doc('Lesson', f'''{bar()}<main>
 </div>
 <div class="note"><h3>Lesson</h3><p>Your body is not betraying you. It is doing the job it was given, with information that is out of date.</p></div>
 <section class="scripture"><h2>Scripture</h2>
-<blockquote><p>He heals the brokenhearted and binds up their wounds.</p><cite>Psalm 147:3</cite></blockquote></section>
+<article class="verse">
+<blockquote><p class="verse__passage">He heals the brokenhearted and binds up their wounds.</p>
+<footer><cite class="verse__ref">Psalm 147:3</cite><span class="verse__translation">World English Bible</span></footer></blockquote>
+<p class="verse__commentary">Written to people in exile, not to people who were fine.</p>
+<div class="verse__part"><h3>Reflection</h3>
+<ul><li>Where in your body did you notice that?</li><li>What would binding up look like today?</li></ul></div>
+<div class="verse__care"><h3>Handle with care</h3>
+<p>This passage has been used to hurry people past grief. It is not asking you to be finished.</p></div>
+<div class="verse__part verse__part--prayer"><h3>Prayer</h3>
+<p>Be near to what is still sore, and unhurried with it.</p>
+<p class="quiet">Yours to use, adapt, or skip.</p></div>
+</article></section>
 <p class="quiet">There is no timer here. If anything feels like too much, close it and come back.</p>
 <div class="actions"><button class="btn btn--amber">Mark understood</button><button class="btn btn--quiet">Take the quiz</button></div>
 </article></div></div></main>{tabs('Learn')}'''))

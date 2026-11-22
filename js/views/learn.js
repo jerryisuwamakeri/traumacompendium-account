@@ -242,9 +242,7 @@ export async function lesson(host, { id }) {
         const scripture = (data.scriptures || []).length
             ? h('section.scripture', {},
                 h('h2', { text: t('scripture.scripture') }),
-                ...data.scriptures.map((s) => h('blockquote', {},
-                    h('p', { text: s.text || s.body || '' }),
-                    h('cite', { text: s.reference || s.ref || '' }))))
+                ...data.scriptures.map(scriptureBlock))
             : null;
 
         clear(host).appendChild(page(
@@ -451,4 +449,54 @@ function tile(name, value, label) {
         h('span.tile__icon', {}, icon(name)),
         h('span.tile__n', { text: value }),
         h('span.tile__label', { text: label }));
+}
+
+/**
+ * One passage, with everything that belongs to it.
+ *
+ * The verse text is `passage`. I had been reading `text`, which does not
+ * exist, so every reading rendered an empty paragraph under a reference:
+ * book, chapter and verse, and nothing to read.
+ *
+ * `translation` is printed, not optional. It says which translation the
+ * words are and on what terms they are quoted, and most open Bible
+ * licences require that wherever the text appears.
+ */
+export function scriptureBlock(s) {
+    const reflection = Array.isArray(s.reflection) ? s.reflection.filter(Boolean) : [];
+
+    return h('article.verse', {},
+        h('blockquote', {},
+            h('p.verse__passage', { text: s.passage || '' }),
+            h('footer', {},
+                h('cite.verse__ref', { text: s.reference || '' }),
+                s.translation ? h('span.verse__translation', { text: s.translation }) : null,
+                s.is_fallback ? h('span.chip', { text: 'EN' }) : null)),
+
+        s.commentary ? h('p.verse__commentary', { text: s.commentary }) : null,
+
+        reflection.length
+            ? h('div.verse__part', {},
+                h('h3', { text: t('scripture.reflection') }),
+                h('ul', {}, ...reflection.map((q) => h('li', { text: q }))))
+            : null,
+
+        s.prayer
+            ? h('div.verse__part.verse__part--prayer', {},
+                h('h3', { text: t('scripture.prayer') }),
+                h('p', { text: s.prayer }),
+                h('p.quiet', { text: t('common.yoursToUseAdapt') }))
+            : null,
+
+        /*
+         * Shown where a passage has a history of being used against
+         * survivors. It is the whole reason this block is not just a
+         * quotation, so it is not something to leave out of the web
+         * version for want of room.
+         */
+        s.handle_with_care
+            ? h('div.verse__care', {},
+                h('h3', { text: t('common.handleWithCare') }),
+                h('p', { text: s.handle_with_care }))
+            : null);
 }

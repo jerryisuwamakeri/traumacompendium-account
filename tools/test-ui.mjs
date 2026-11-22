@@ -258,5 +258,45 @@ try {
 }
 check('a stray done is harmless', strayError === null && !showing());
 
+/* ------------------------------------------------------------------ */
+/* A scripture block                                                    */
+
+const { scriptureBlock } = await import('../js/views/learn.js');
+
+/*
+ * Exactly the shape LessonScripture::toApi() returns. The verse text is
+ * `passage`; I had been reading `text`, which does not exist, so every
+ * reading rendered a reference with an empty paragraph above it.
+ */
+const verse = scriptureBlock({
+    id: 'sc-1',
+    passage: 'He heals the brokenhearted and binds up their wounds.',
+    reference: 'Psalm 147:3',
+    translation: 'World English Bible',
+    is_fallback: false,
+    reflection: ['Where in your body did you feel that?', 'What would binding up look like today?'],
+    prayer: 'Be near to what is still sore.',
+    handle_with_care: 'This passage has been used to hurry people past grief.',
+    commentary: 'Written to people in exile, not to people who were fine.',
+    order_index: 0,
+});
+
+const vtext = walk(verse).map((n) => n.textContent).filter(Boolean).join(' | ');
+
+check('the passage text is rendered', vtext.includes('binds up their wounds'));
+check('the reference is rendered', vtext.includes('Psalm 147:3'));
+check('the translation is credited', vtext.includes('World English Bible'));
+check('the reflection questions appear', vtext.includes('Where in your body'));
+check('the prayer appears', vtext.includes('Be near to what is still sore'));
+check('handle with care appears', vtext.includes('hurry people past grief'));
+check('the commentary appears', vtext.includes('people in exile'));
+
+// A bare passage must not leave empty furniture behind it.
+const bare = walk(scriptureBlock({ passage: 'Be still.', reference: 'Psalm 46:10', reflection: [] }));
+
+check('a bare verse still shows its text', bare.some((n) => n.textContent === 'Be still.'));
+check('no empty prayer block', !bare.some((n) => n.classList && n.classList.contains('verse__part--prayer')));
+check('no empty care block', !bare.some((n) => n.classList && n.classList.contains('verse__care')));
+
 console.log(failures === 0 ? '\nall good' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);
