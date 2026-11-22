@@ -10,6 +10,7 @@ import { session, prefs } from '../store.js';
 import { t, LANGUAGES, setLocale, locale } from '../i18n.js';
 import { go } from '../router.js';
 import { h, clear, toast, spinner, problem, field, confirmDialog, applyFieldErrors } from '../ui.js';
+import { pinCard } from './lock.js';
 
 function page(...body) {
     return h('div.page', {}, h('div.shell', {}, ...body));
@@ -50,6 +51,7 @@ export async function profile(host) {
                     h('span.stat__label', { text: t('profile.badges') }))),
 
             nameCard(user),
+            pinCard(),
             languageCard(),
             certificatesCard(rows),
             dataCard(),
@@ -81,6 +83,13 @@ export async function profile(host) {
                         }
 
                         session.clear();
+
+                        try {
+                            navigator.serviceWorker?.controller?.postMessage('tc:forget');
+                        } catch {
+                            /* nothing cached */
+                        }
+
                         go('/', { replace: true });
                     },
                 })),

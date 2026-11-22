@@ -615,5 +615,11 @@
   "web.signedOut": "Dem don sign you out.",
   "web.pictureTooBig": "Dis picture too big. Na 6 MB be di max.",
   "web.serialCheck": "Anybody fit check di serial for traumacompendium.org/verify",
-  "web.accountDeleted": "Your account don comot."
+  "web.accountDeleted": "Your account don comot.",
+  "web.pinOnBody": "PIN dey set. Dem lock your session key under am, so nothing wey person fit read remain for dis computer.",
+  "web.pinOffBody": "Set PIN and dis computer fit keep you sign in safe. Wetin dem store dey lock under di PIN, so e no go help anybody wey no sabi am.",
+  "web.removePinBody": "Di lock go comot, and dis computer go keep you sign in without asking you anything.",
+  "web.pinSet": "PIN don set. Dis computer go ask for am when you come back.",
+  "web.pinSlows": "di pad go wait longer after every wrong try.",
+  "web.lockNeedsHttps": "PIN need secure connection. Open dis page with https."
 }

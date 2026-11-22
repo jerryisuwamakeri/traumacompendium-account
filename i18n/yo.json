@@ -615,5 +615,11 @@
   "web.signedOut": "A ti mú ọ jáde.",
   "web.pictureTooBig": "Àwòrán náà tóbi jù. 6 MB ni ó pọ̀ jù.",
   "web.serialCheck": "Ẹnikẹ́ni lè ṣàyẹ̀wò nọ́mbà náà ní traumacompendium.org/verify",
-  "web.accountDeleted": "A ti pa àkọọ́nù rẹ rẹ́."
+  "web.accountDeleted": "A ti pa àkọọ́nù rẹ rẹ́.",
+  "web.pinOnBody": "A ti ṣètò PIN. A ti fi kọ́kọ́rọ́ ìgbà rẹ pamọ́ lábẹ́ rẹ̀, kò sì sí ohun tí ẹnikẹ́ni lè kà tí ó kù lórí kọ̀ǹpútà yìí.",
+  "web.pinOffBody": "Ṣètò PIN kí kọ̀ǹpútà yìí lè jẹ́ kí o wà nínú ìwọlé láìséwu. Ohun tí a fi pamọ́ wà lábẹ́ PIN náà, kò sì wúlò fún ẹni tí kò mọ̀ ọ́n.",
+  "web.removePinBody": "Ìtìpa náà yóò kúrò, kọ̀ǹpútà yìí yóò sì jẹ́ kí o wà nínú ìwọlé láìbéèrè ohunkóhun.",
+  "web.pinSet": "A ti ṣètò PIN. Kọ̀ǹpútà yìí yóò béèrè rẹ̀ nígbà tí o bá padà.",
+  "web.pinSlows": "pátákó náà yóò dúró pẹ́ sí i lẹ́yìn àṣìṣe kọ̀ọ̀kan.",
+  "web.lockNeedsHttps": "PIN nílò ìsopọ̀ tí ó ní ààbò. Ṣí ojú-ìwé yìí nípasẹ̀ https."
 }

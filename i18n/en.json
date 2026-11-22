@@ -615,5 +615,11 @@
   "web.signedOut": "You have been signed out.",
   "web.pictureTooBig": "That picture is too large. 6 MB at most.",
   "web.serialCheck": "Anyone can check a serial at traumacompendium.org/verify",
-  "web.accountDeleted": "Your account is deleted."
+  "web.accountDeleted": "Your account is deleted.",
+  "web.pinOnBody": "A PIN is set. The key to your session is sealed under it and nothing readable is left on this computer.",
+  "web.pinOffBody": "Set a PIN and this computer can keep you signed in safely. What is stored is locked under the PIN, so it is no use to anybody who does not know it.",
+  "web.removePinBody": "The lock comes off and this computer keeps you signed in without asking for anything.",
+  "web.pinSet": "PIN set. This computer will ask for it when you come back.",
+  "web.pinSlows": "the pad waits longer after each wrong try.",
+  "web.lockNeedsHttps": "A PIN needs a secure connection. Open this page over https."
 }

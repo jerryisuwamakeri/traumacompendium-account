@@ -615,5 +615,11 @@
   "web.signedOut": "Vous avez été déconnecté.",
   "web.pictureTooBig": "Cette image est trop lourde. 6 Mo au maximum.",
   "web.serialCheck": "Chacun peut vérifier un numéro sur traumacompendium.org/verify",
-  "web.accountDeleted": "Votre compte est supprimé."
+  "web.accountDeleted": "Votre compte est supprimé.",
+  "web.pinOnBody": "Un code est défini. La clé de votre session est scellée dessous et rien de lisible ne reste sur cet ordinateur.",
+  "web.pinOffBody": "Définissez un code et cet ordinateur peut vous garder connecté en sécurité. Ce qui est stocké est scellé sous le code, donc inutile à qui ne le connaît pas.",
+  "web.removePinBody": "Le verrou est retiré et cet ordinateur vous garde connecté sans rien demander.",
+  "web.pinSet": "Code défini. Cet ordinateur le demandera à votre retour.",
+  "web.pinSlows": "le pavé attend plus longtemps après chaque erreur.",
+  "web.lockNeedsHttps": "Un code exige une connexion sécurisée. Ouvrez cette page en https."
 }

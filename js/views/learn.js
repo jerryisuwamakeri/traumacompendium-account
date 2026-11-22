@@ -180,6 +180,37 @@ export async function lesson(host, { id }) {
             },
         });
 
+        /*
+         * Narration.
+         *
+         * The file sits on public object storage, so an audio element can
+         * play it directly; it is the one thing in the app that needs no
+         * token. Asked for after the lesson has drawn, because the words
+         * are the lesson and the voice is an offer.
+         */
+        const listen = h('div.listen', { hidden: true });
+
+        void api.get(`/learning/lessons/${encodeURIComponent(id)}/audio`, { query: loc() })
+            .then((audio) => {
+                if (!audio || !audio.available || !audio.url) return;
+
+                const player = h('audio', { controls: true, preload: 'none', src: audio.url });
+
+                player.addEventListener('error', () => {
+                    clear(listen).appendChild(h('p.quiet', { text: t('narration.couldNotLoad') }));
+                });
+
+                clear(listen).appendChild(h('p.listen__label', {},
+                    h('strong', { text: t('narration.listen') }),
+                    audio.fell_back ? h('span', { text: ` ${t('narration.inEnglish')}` }) : null));
+
+                listen.appendChild(player);
+                listen.hidden = false;
+            })
+            .catch(() => {
+                // No narration is the common case, not a fault worth saying.
+            });
+
         const scripture = (data.scriptures || []).length
             ? h('section.scripture', {},
                 h('h2', { text: t('scripture.scripture') }),
@@ -206,6 +237,8 @@ export async function lesson(host, { id }) {
                 data.fell_back
                     ? h('p.notice', { text: t('language.partial', { percent: '' }) })
                     : null,
+
+                listen,
 
                 body,
 

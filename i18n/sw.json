@@ -615,5 +615,11 @@
   "web.signedOut": "Umetolewa nje.",
   "web.pictureTooBig": "Picha hiyo ni kubwa mno. Kiwango cha juu ni 6 MB.",
   "web.serialCheck": "Mtu yeyote anaweza kuthibitisha namba kwenye traumacompendium.org/verify",
-  "web.accountDeleted": "Akaunti yako imefutwa."
+  "web.accountDeleted": "Akaunti yako imefutwa.",
+  "web.pinOnBody": "PIN imewekwa. Ufunguo wa kipindi chako umefungwa chini yake, na hakuna kinachoweza kusomwa kilichobaki kwenye kompyuta hii.",
+  "web.pinOffBody": "Weka PIN na kompyuta hii inaweza kukuweka umeingia kwa usalama. Kilichohifadhiwa kimefungwa chini ya PIN, hivyo hakina maana kwa asiyeijua.",
+  "web.removePinBody": "Kufuli litaondolewa na kompyuta hii itakuweka umeingia bila kuuliza chochote.",
+  "web.pinSet": "PIN imewekwa. Kompyuta hii itaiuliza utakaporudi.",
+  "web.pinSlows": "kibodi itasubiri muda mrefu zaidi baada ya kila jaribio lisilo sahihi.",
+  "web.lockNeedsHttps": "PIN inahitaji muunganisho salama. Fungua ukurasa huu kwa https."
 }

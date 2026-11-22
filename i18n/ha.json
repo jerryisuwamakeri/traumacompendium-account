@@ -615,5 +615,11 @@
   "web.signedOut": "An fitar da kai.",
   "web.pictureTooBig": "Hoton ya yi girma sosai. Mafi yawa 6 MB.",
   "web.serialCheck": "Kowa na iya duba lambar a traumacompendium.org/verify",
-  "web.accountDeleted": "An goge asusunka."
+  "web.accountDeleted": "An goge asusunka.",
+  "web.pinOnBody": "An saita PIN. An rufe maɓallin zamanka a ƙarƙashinsa, kuma babu abin da za a iya karantawa da ya rage a wannan kwamfuta.",
+  "web.pinOffBody": "Saita PIN sannan wannan kwamfuta za ta iya ci gaba da shigar da kai cikin aminci. Abin da aka ajiye yana ƙarƙashin PIN, don haka ba shi da amfani ga wanda bai san shi ba.",
+  "web.removePinBody": "Za a cire kullin kuma wannan kwamfuta za ta ci gaba da shigar da kai ba tare da tambayar komai ba.",
+  "web.pinSet": "An saita PIN. Wannan kwamfuta za ta tambaye shi lokacin da ka dawo.",
+  "web.pinSlows": "allon zai jira tsawon lokaci bayan kowane kuskure.",
+  "web.lockNeedsHttps": "PIN yana buƙatar haɗin tsaro. Buɗe wannan shafin ta https."
 }

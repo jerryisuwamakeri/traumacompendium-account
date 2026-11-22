@@ -47,6 +47,9 @@ async function refreshTokens() {
                 if (!res.ok) return false;
 
                 const body = await res.json();
+
+                // setTokens re-seals the vault when a PIN is set, so the
+                // rotation and the thing on disk never drift apart.
                 session.setTokens(body.data);
                 return true;
             } catch {

@@ -4,7 +4,7 @@
 
 import { session } from './store.js';
 import { t, startLocale } from './i18n.js';
-import { route, setNotFound, startRouter, go, path } from './router.js';
+import { route, setNotFound, startRouter, go, path, resolve } from './router.js';
 import { h, clear, toast } from './ui.js';
 
 import * as auth from './views/auth.js';
@@ -12,6 +12,8 @@ import * as learn from './views/learn.js';
 import * as journal from './views/journal.js';
 import * as mood from './views/mood.js';
 import * as account from './views/profile.js';
+import * as lockView from './views/lock.js';
+import * as vault from './lock.js';
 
 const main = document.getElementById('main');
 const bar = document.getElementById('bar');
@@ -42,6 +44,14 @@ function leaveNow() {
         window.localStorage.clear();
     } catch {
         /* private mode refuses; leaving still matters more */
+    }
+
+    // Not awaited. Leaving must not wait on a cache delete, and the
+    // browser finishes the message after the page has gone.
+    try {
+        navigator.serviceWorker?.controller?.postMessage('tc:forget');
+    } catch {
+        /* nothing to forget */
     }
 
     window.location.replace('https://www.google.com');
@@ -114,6 +124,15 @@ function drawChrome() {
 /** Wraps a screen so it cannot be reached without a session. */
 function guard(view) {
     return async (ctx) => {
+        // A shut vault comes before everything, including the sign-in
+        // check: there is a session, it is simply not open yet.
+        if (session.needsUnlock()) {
+            bar.hidden = true;
+            tabs.hidden = true;
+            lockView.locked(main, { onOpen: () => void resolveAgain() });
+            return;
+        }
+
         if (!session.signedIn()) {
             go('/', { replace: true });
             return;
@@ -129,6 +148,11 @@ function guard(view) {
 /** The reverse: a signed-in reader has no business on the sign-in screen. */
 function open_(view) {
     return async (ctx) => {
+        if (session.needsUnlock()) {
+            go('/learn', { replace: true });
+            return;
+        }
+
         if (session.signedIn()) {
             go('/learn', { replace: true });
             return;
@@ -162,6 +186,43 @@ setNotFound(() => {
 
 /* ------------------------------------------------------------------ */
 
+/*
+ * Idle locking.
+ *
+ * The tab being open is not evidence that the person who opened it is
+ * still in the chair. After fifteen quiet minutes the keys are dropped
+ * from memory and the vault shuts; the PIN reopens it without a round
+ * trip to the server or a password.
+ *
+ * Only with a PIN set. Without one there is nothing to unlock with, and
+ * locking would mean signing somebody out of their own journal for
+ * reading slowly.
+ */
+const IDLE_MS = 15 * 60 * 1000;
+let idleTimer = null;
+
+function armIdle() {
+    clearTimeout(idleTimer);
+
+    if (!vault.hasPin()) return;
+
+    idleTimer = setTimeout(() => {
+        if (!session.signedIn()) return;
+
+        session.lockNow();
+        void resolveAgain();
+    }, IDLE_MS);
+}
+
+for (const event of ['pointerdown', 'keydown', 'focus', 'visibilitychange']) {
+    window.addEventListener(event, armIdle, { passive: true });
+}
+
+async function resolveAgain() {
+    armIdle();
+    await resolve();
+}
+
 window.addEventListener('tc:signed-out', () => {
     drawChrome();
     toast(t('web.signedOut'), 'bad');
@@ -170,8 +231,30 @@ window.addEventListener('tc:signed-out', () => {
 
 window.addEventListener('tc:locale', drawChrome);
 
+/*
+ * The worker is registered after the first paint, not before it. A
+ * registration that blocks start-up buys offline support for the second
+ * visit at the cost of the first one, which is the wrong trade on a
+ * connection that is already slow.
+ */
+function registerWorker() {
+    if (!('serviceWorker' in navigator)) return;
+
+    window.addEventListener('load', () => {
+        void navigator.serviceWorker.register('sw.js').catch(() => {
+            // No offline support, and nothing else changes. Not worth a
+            // message: there is nothing the reader can do about it.
+        });
+    });
+}
+
+export function forgetCached() {
+    navigator.serviceWorker?.controller?.postMessage('tc:forget');
+}
+
 async function start() {
     wireLeave();
+    registerWorker();
 
     try {
         await startLocale();
@@ -184,6 +267,7 @@ async function start() {
         return;
     }
 
+    armIdle();
     drawChrome();
     await startRouter();
 }

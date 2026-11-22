@@ -243,6 +243,10 @@ a { color: var(--accent-deep); }
 .reader__body li { margin-bottom: 0.4em; }
 .reader__body blockquote { margin: 1.3em 0; padding-inline-start: 18px; border-inline-start: 3px solid var(--amber); color: var(--ink); }
 
+.listen { margin: 22px 0; padding: 14px 16px; background: var(--canvas-deep); display: grid; gap: 10px; }
+.listen__label { margin: 0; font-size: 14px; color: var(--ink); }
+.listen audio { width: 100%; }
+
 .note { margin: 28px 0; padding: 18px 20px; background: var(--canvas-deep); border-inline-start: 3px solid var(--amber); }
 .note h3 { margin-bottom: 6px; }
 .note p:last-child { margin-bottom: 0; }

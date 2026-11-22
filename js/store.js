@@ -1,25 +1,35 @@
 /**
- * What the browser remembers.
+ * What the browser remembers, and for how long.
  *
- * Two stores, deliberately different.
+ * Three states, not two.
  *
- * The session (tokens, who you are) lives in sessionStorage, so closing the
- * tab ends it. This is a site people will open on a shared or borrowed
- * computer, and a signed-in account left behind in a library browser is the
- * whole threat model of the product. "Keep me signed in" moves it to
- * localStorage, and the sign-in screen says plainly what that means.
+ *   No PIN, no "stay signed in"  tokens in sessionStorage; closing the tab
+ *                                ends the session. The safe default.
+ *   No PIN, "stay signed in"     tokens in localStorage. Convenient, and
+ *                                plainly worse on a shared machine, which
+ *                                is what the checkbox says.
+ *   PIN set                      the refresh token is sealed in the vault
+ *                                under a key derived from the PIN, and is
+ *                                never on disk in readable form. The access
+ *                                token lives in memory only and goes when
+ *                                the tab does or when the screen locks.
  *
- * Preferences (language, theme, whether a notice was dismissed) always live
- * in localStorage. Nothing in them identifies anybody.
+ * The third is the one worth having. It is the only arrangement where
+ * leaving the machine signed in is not a risk, because what is left behind
+ * cannot be read without the PIN.
+ *
+ * Access tokens are read from memory first in every case. A token that the
+ * page already holds does not need to be written down.
  */
 
-const SESSION_KEYS = ['access_token', 'refresh_token', 'user'];
+import * as vault from './lock.js';
+
+const KEYS = ['access_token', 'refresh_token', 'user'];
 const PERSIST_FLAG = 'tc.persist';
 
+const mem = { access_token: null, refresh_token: null };
+
 function safe(store) {
-    // Private windows and blocked site data throw on access rather than
-    // returning null, so every call is wrapped. The app works without any
-    // of it; the reader just signs in again.
     return {
         get(key) {
             try {
@@ -32,7 +42,7 @@ function safe(store) {
             try {
                 store.setItem(key, value);
             } catch {
-                /* nothing to do, and nothing worth telling the reader */
+                /* private mode, blocked site data: the app still works */
             }
         },
         remove(key) {
@@ -48,37 +58,46 @@ function safe(store) {
 const local = safe(window.localStorage);
 const temp = safe(window.sessionStorage);
 
-function persistent() {
-    return local.get(PERSIST_FLAG) === '1';
-}
-
-function active() {
-    return persistent() ? local : temp;
-}
+const persistent = () => local.get(PERSIST_FLAG) === '1';
+const active = () => (persistent() ? local : temp);
 
 export const session = {
     get(key) {
-        // Read both: the flag can be turned off while a session is open.
+        if (key in mem && mem[key]) return mem[key];
         return temp.get(key) ?? local.get(key);
-    },
-
-    set(key, value) {
-        active().set(key, value);
     },
 
     setTokens(pair) {
         if (!pair) return;
+
+        mem.access_token = pair.access_token || null;
+        mem.refresh_token = pair.refresh_token || null;
+
+        if (vault.hasPin()) {
+            // Nothing readable touches disk. The vault is re-sealed on
+            // every rotation, or the next unlock would open a session the
+            // server has already retired.
+            void vault.reseal(pair.refresh_token || '');
+            return;
+        }
+
         const store = active();
         store.set('access_token', pair.access_token || '');
         store.set('refresh_token', pair.refresh_token || '');
-        store.set('access_expires_at', pair.access_expires_at || '');
+    },
+
+    /** After an unlock: the token came out of the vault, not a store. */
+    adoptRefresh(token) {
+        mem.refresh_token = token;
     },
 
     setUser(user) {
         try {
-            active().set('user', JSON.stringify(user));
+            const json = JSON.stringify(user);
+            if (vault.hasPin()) temp.set('user', json);
+            else active().set('user', json);
         } catch {
-            /* ignore */
+            /* a missing cached name costs one request, nothing more */
         }
     },
 
@@ -94,24 +113,28 @@ export const session = {
     },
 
     signedIn() {
-        return Boolean(this.get('access_token'));
+        return Boolean(this.get('access_token') || this.get('refresh_token'));
     },
 
-    /** True when the reader asked to stay signed in on this machine. */
+    /** A PIN is set but this tab has not opened it yet. */
+    needsUnlock() {
+        return vault.hasPin() && !vault.isUnlocked() && !mem.refresh_token;
+    },
+
     remembered: persistent,
 
     remember(on) {
+        if (vault.hasPin()) return;
+
         if (on) {
             local.set(PERSIST_FLAG, '1');
-            // Carry anything already issued across, so ticking the box
-            // after signing in does not require signing in again.
-            for (const key of SESSION_KEYS) {
+            for (const key of KEYS) {
                 const v = temp.get(key);
                 if (v) local.set(key, v);
             }
         } else {
             local.remove(PERSIST_FLAG);
-            for (const key of SESSION_KEYS) {
+            for (const key of KEYS) {
                 const v = local.get(key);
                 if (v) temp.set(key, v);
                 local.remove(key);
@@ -119,11 +142,28 @@ export const session = {
         }
     },
 
+    /** Drops the keys from memory. The vault stays; the PIN reopens it. */
+    lockNow() {
+        mem.access_token = null;
+        mem.refresh_token = null;
+        vault.lock();
+        temp.remove('access_token');
+        temp.remove('refresh_token');
+    },
+
     clear() {
-        for (const key of [...SESSION_KEYS, 'access_expires_at']) {
+        mem.access_token = null;
+        mem.refresh_token = null;
+
+        for (const key of [...KEYS, 'access_expires_at']) {
             temp.remove(key);
             local.remove(key);
         }
+
+        // Signing out takes the vault with it. A PIN that opens onto a
+        // revoked token is a locked door into an empty room, and somebody
+        // would reasonably read it as still being signed in.
+        vault.removePin();
     },
 };
 
