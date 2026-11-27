@@ -11,6 +11,7 @@ import { t, LANGUAGES, setLocale, locale } from '../i18n.js';
 import { go } from '../router.js';
 import { h, clear, toast, spinner, problem, field, confirmDialog, applyFieldErrors , pageHead, page } from '../ui.js';
 import { pinCard } from './lock.js';
+import { consultCard } from './consult.js';
 import { icon } from '../icons.js';
 
 /*
@@ -65,6 +66,7 @@ export async function profile(host) {
                     h('span.stat__label', { text: t('profile.badges') }))),
 
             emergencyCard(),
+            consultCard(),
             nameCard(user),
             pinCard(),
             languageCard(),

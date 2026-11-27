@@ -15,6 +15,7 @@ import * as learn from './views/learn.js';
 import * as journal from './views/journal.js';
 import * as mood from './views/mood.js';
 import * as account from './views/profile.js';
+import { consult } from './views/consult.js';
 import * as lockView from './views/lock.js';
 import { notFound as notFoundView } from './views/notfound.js';
 import * as vault from './lock.js';
@@ -261,6 +262,7 @@ route('/journal/:id', guard(journal.entry));
 
 route('/track', guard(mood.track));
 route('/profile', guard(account.profile));
+route('/consult', guard(consult));
 
 setNotFound(({ pathname }) => {
     // A shut vault still comes first: there is a session, and the lock

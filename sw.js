@@ -25,7 +25,7 @@
  * mistake should fall in.
  */
 
-const VERSION = 'tc-2';
+const VERSION = 'tc-3';
 const SHELL = `${VERSION}-shell`;
 const LESSONS = `${VERSION}-lessons`;
 
@@ -46,6 +46,7 @@ const PRECACHE = [
     'js/views/auth.js',
     'js/views/lock.js',
     'js/views/learn.js',
+    'js/views/consult.js',
     'js/views/notfound.js',
     'js/views/journal.js',
     'js/views/mood.js',
