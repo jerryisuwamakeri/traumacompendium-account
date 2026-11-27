@@ -34,18 +34,44 @@ const SECTIONS = [
 /* ------------------------------------------------------------------ */
 /* Leaving quickly                                                     */
 
+const NEUTRAL = 'https://www.google.com';
+
 /*
- * The counterpart to the app's Safe Exit.
+ * Safe Exit.
  *
- * It replaces the page rather than pushing one, so the back button does not
- * come back here, and it empties both stores on the way out so a session
- * cannot be resumed by whoever picks the machine up next. The page says it
- * cannot clear browser history, because it cannot.
+ * The app's version shows a PIN screen and stays put, because a phone has
+ * nowhere else to go. A browser does: leaving the site altogether is the
+ * stronger move, since a lock screen still shows the address and the tab
+ * title to anybody standing there.
+ *
+ * What is left behind depends on whether a PIN was set. With one, the
+ * vault stays and only the keys are dropped, so coming back asks for the
+ * PIN and nothing else. Without one there is nothing safe to come back
+ * to, so both stores go and the next visit starts at sign-in.
+ *
+ * Sound first. A lesson still reading aloud after the screen has changed
+ * defeats the whole point of the button.
+ *
+ * It replaces the page rather than pushing one, so Back does not return
+ * here. It cannot clear browser history, and the website says so.
  */
-function leaveNow() {
+function safeExit() {
+    for (const player of document.querySelectorAll('audio, video')) {
+        try {
+            player.pause();
+            player.src = '';
+        } catch {
+            /* going anyway */
+        }
+    }
+
     try {
-        window.sessionStorage.clear();
-        window.localStorage.clear();
+        if (vault.hasPin()) {
+            session.lockNow();
+        } else {
+            window.sessionStorage.clear();
+            window.localStorage.clear();
+        }
     } catch {
         /* private mode refuses; leaving still matters more */
     }
@@ -58,7 +84,7 @@ function leaveNow() {
         /* nothing to forget */
     }
 
-    window.location.replace('https://www.google.com');
+    window.location.replace(NEUTRAL);
 }
 
 /**
@@ -94,6 +120,11 @@ function wireLeave() {
         void logout();
     });
 
+    // Safe Exit was double-Escape and nothing else, which is no use at
+    // all on the touchscreen most readers are holding. The shortcut
+    // stays for anyone who has learnt it.
+    document.getElementById('safe-exit')?.addEventListener('click', safeExit);
+
     let last = 0;
 
     document.addEventListener('keydown', (e) => {
@@ -107,7 +138,7 @@ function wireLeave() {
         }
 
         const now = Date.now();
-        if (now - last < 1000) leaveNow();
+        if (now - last < 1000) safeExit();
         last = now;
     });
 }
@@ -128,6 +159,17 @@ function drawChrome() {
     if (label) label.textContent = t('profile.signOut');
     if (button && !button.firstElementChild?.classList.contains('icon')) {
         button.insertBefore(icon('logout'), button.firstChild);
+    }
+
+    const exitLabel = document.querySelector('.exit__label');
+    const exit = document.getElementById('safe-exit');
+
+    if (exitLabel) exitLabel.textContent = t('common.safeExit');
+    if (exit) {
+        exit.setAttribute('aria-label', t('common.safeExitLeavesFor'));
+        if (!exit.firstElementChild?.classList.contains('icon')) {
+            exit.insertBefore(icon('door'), exit.firstChild);
+        }
     }
 
     bar.hidden = !signedIn;

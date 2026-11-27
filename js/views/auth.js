@@ -103,6 +103,11 @@ export function signIn(host) {
         h('div.gate__foot', {},
             link(t('auth.forgotYourPassword'), '/forgot'),
             link(t('auth.createAccount'), '/register')),
+        // Before the sign-in form, not after it: somebody in danger has
+        // no password to remember and should not have to read past one.
+        h('p.gate__urgent', {},
+            h('span', { text: `${t('onboarding.ifYouAreIn')} ` }),
+            h('a', { href: 'tel:911', text: t('profile.call911') })),
         languagePicker()));
 }
 

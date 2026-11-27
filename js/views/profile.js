@@ -13,6 +13,24 @@ import { h, clear, toast, spinner, problem, field, confirmDialog, applyFieldErro
 import { pinCard } from './lock.js';
 import { icon } from '../icons.js';
 
+/*
+ * The one thing on this screen that is not about the account.
+ *
+ * Somebody can arrive here in the middle of a crisis, and a trauma
+ * platform that makes them hunt for the number has failed at the first
+ * thing. tel: does nothing on a desktop, so the number is written out
+ * as well as linked.
+ */
+export function emergencyCard() {
+    return h('section.card.card--urgent', {},
+        h('h2', { text: t('about.inEmergency') }),
+        h('p', { text: t('profile.ifYouAreIn') }),
+        h('a.btn.btn--urgent', { href: 'tel:911' },
+            icon('phone'),
+            h('span', { text: t('profile.call911') })),
+        h('p.quiet', { text: t('profile.dial911Directly') }));
+}
+
 function card(title, ...body) {
     return h('section.card', {}, title ? h('h2', { text: title }) : null, ...body);
 }
@@ -46,6 +64,7 @@ export async function profile(host) {
                     h('span.stat__n', { text: String(badges) }),
                     h('span.stat__label', { text: t('profile.badges') }))),
 
+            emergencyCard(),
             nameCard(user),
             pinCard(),
             languageCard(),

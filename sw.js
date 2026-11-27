@@ -25,7 +25,7 @@
  * mistake should fall in.
  */
 
-const VERSION = 'tc-1';
+const VERSION = 'tc-2';
 const SHELL = `${VERSION}-shell`;
 const LESSONS = `${VERSION}-lessons`;
 
@@ -52,6 +52,7 @@ const PRECACHE = [
     'js/views/profile.js',
     'i18n/en.json',
     'favicon.svg',
+    'manifest.webmanifest',
 ];
 
 const API = 'https://api.traumacompendium.org';

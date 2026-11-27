@@ -324,6 +324,27 @@ a { color: var(--accent-deep); }
 .leave .icon { width: 18px; height: 18px; }
 .leave__label { white-space: nowrap; }
 
+/* Safe Exit sits next to sign-out and must never be mistaken for it:
+   different colour, different icon, and the label drops away on narrow
+   screens so the two cannot crowd the bar. */
+.bar__end { flex: none; display: flex; align-items: center; gap: 10px; }
+.exit {
+  flex: none; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 40px; padding: 0 14px;
+  border: 0; border-radius: var(--r-pill);
+  background: var(--tertiary-tint); color: var(--danger);
+  font: 600 13px/1 'Plus Jakarta Sans', system-ui, sans-serif;
+  cursor: pointer; white-space: nowrap;
+  transition: transform var(--quick) var(--ease);
+}
+.exit:hover { transform: translateY(-1px); }
+.exit .icon { width: 17px; height: 17px; }
+.exit__label { white-space: nowrap; }
+@media (max-width: 560px) {
+  .exit__label { display: none; }
+  .exit { padding: 0 11px; }
+}
+
 .tabs {
   position: fixed; inset: auto 0 0 0; z-index: 30;
   display: grid; grid-template-columns: repeat(4, 1fr);
@@ -493,6 +514,22 @@ select {
   box-shadow: var(--lift-resting);
 }
 .card h2 { margin-top: 0; }
+
+/* The emergency card. Warm rather than alarming: it has to be findable
+   at a glance without turning every visit to the profile into a siren. */
+.card--urgent { background: var(--tertiary-tint); border-color: transparent; }
+.card--urgent h2 { color: var(--danger); }
+.card--urgent .quiet { margin-bottom: 0; }
+.btn--urgent {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--danger); color: var(--surface);
+  border-color: transparent; text-decoration: none;
+  margin: 4px 0 12px;
+}
+.btn--urgent .icon { width: 18px; height: 18px; }
+
+.gate__urgent { margin: 18px 0 0; font-size: 13.5px; color: var(--text-muted); }
+.gate__urgent a { color: var(--danger); font-weight: 600; }
 
 /* ---------------------------------------------------------------- */
 /* Icons                                                             */

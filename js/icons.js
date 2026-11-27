@@ -26,7 +26,9 @@ const OUTLINE = {
     track: ['M3 13h3l2.5-6 3.5 12 3-9 2 3h4'],
     profile: ['M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M4.5 20a7.5 7.5 0 0 1 15 0'],
     logout: ['M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3', 'M15.5 15.5 19 12l-3.5-3.5', 'M19 12H9'],
-    leave: ['M12 4v9', 'M7.5 6.3a7.5 7.5 0 1 0 9 0'],
+    /* Safe Exit. A plain door, deliberately not the sign-out arrow: they
+       do different things and must not be mistaken for each other. */
+    door: ['M6.5 3h11v18h-11z', 'M14.6 12.6a.7.7 0 1 0 0-1.4.7.7 0 0 0 0 1.4z'],
     arrow: ['M5 12h13', 'M12.5 6.5 19 12l-6.5 5.5'],
     /* The fallback, and only the fallback. icon() draws this when it is
        handed a name that does not exist, so a typo shows as a shape
@@ -35,6 +37,7 @@ const OUTLINE = {
     shield: ['M12 3.5 19 6v5.5c0 4-3 7.3-7 9-4-1.7-7-5-7-9V6z'],
     pen: ['M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z'],
     clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7.5V12l3 1.8'],
+    phone: ['M6.8 3.5 4.3 4.1a1.8 1.8 0 0 0-1.3 2.1C4.3 13.4 10.6 19.7 17.8 21a1.8 1.8 0 0 0 2.1-1.3l.6-2.5-4.1-1.7-1.7 2a13.8 13.8 0 0 1-5.2-5.2l2-1.7z'],
 };
 
 /*

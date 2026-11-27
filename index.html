@@ -14,6 +14,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<!-- short_name is "Compendium", not the full name. A home screen icon
+     reading "Trauma" is the one thing Safe Exit exists to prevent. -->
+<link rel="manifest" href="manifest.webmanifest">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,9 +47,15 @@
 
         <nav class="bar__nav" id="bar-nav" aria-label="Sections"></nav>
 
-        <button type="button" class="leave" id="logout">
-            <span class="leave__label">Logout</span>
-        </button>
+        <div class="bar__end">
+            <button type="button" class="exit" id="safe-exit">
+                <span class="exit__label">Safe Exit</span>
+            </button>
+
+            <button type="button" class="leave" id="logout">
+                <span class="leave__label">Logout</span>
+            </button>
+        </div>
     </div>
 </header>
 
